@@ -517,11 +517,14 @@
                             <rect x="178" y="368" width="16" height="65" rx="4" fill="#3E2723" />
 
                             <!-- Tầng lá 1 (Dưới cùng) -->
-                            <path d="M200 185 L60 378 Q200 398 340 378 Z" fill="url(#treeGrad1)" />
+                            <path id="treeLayer1" d="M200 185 L60 378 Q200 398 340 378 Z" fill="url(#treeGrad1)" class="transition-all duration-300" />
                             <!-- Tầng lá 2 (Giữa) -->
-                            <path d="M200 115 L92 282 Q200 300 308 282 Z" fill="url(#treeGrad2)" />
+                            <path id="treeLayer2" d="M200 115 L92 282 Q200 300 308 282 Z" fill="url(#treeGrad2)" class="transition-all duration-300" />
                             <!-- Tầng lá 3 (Trên cùng) -->
-                            <path d="M200 48 L122 186 Q200 202 278 186 Z" fill="url(#treeGrad1)" />
+                            <path id="treeLayer3" d="M200 48 L122 186 Q200 202 278 186 Z" fill="url(#treeGrad1)" class="transition-all duration-300" />
+
+                            <!-- Lớp phủ tuyết / điểm nhấn theo phong cách cây thông -->
+                            <g id="treeStyleOverlay" class="transition-opacity duration-300"></g>
 
                             <!-- Dây kim tuyến vàng kim (Có thể bật/tắt) -->
                             <g id="treeGarlandLayer" class="transition-opacity duration-300">
@@ -1347,11 +1350,97 @@
            4. TRÒ CHƠI NHỎ: TRANG TRÍ CÂY THÔNG NOEL & MỞ QUÀ BẤT NGỜ
            ========================================================================== */
         let selectedOrnament = '🔴';
+        let currentTreeStyle = 'classic';
         let lightsOn = true;
         let garlandVisible = true;
         let garlandStyleIndex = 0;
         let customOrnamentCount = 0;
         let starStyleIndex = 0;
+
+        const TREE_STYLES = {
+            classic: {
+                label: 'Xanh Truyền Thống',
+                grad1Start: '#196F3D',
+                grad1End: '#09331E',
+                grad2Start: '#229954',
+                grad2End: '#0D472A',
+                overlayHtml: ''
+            },
+            snow: {
+                label: 'Phủ Tuyết Trắng',
+                grad1Start: '#2C5E4F',
+                grad1End: '#122B24',
+                grad2Start: '#3B7A67',
+                grad2End: '#193B31',
+                overlayHtml: `
+                    <path d="M200 48 L166 108 Q183 118 200 106 Q217 118 234 108 Z" fill="#F8FAFC" opacity="0.92"/>
+                    <path d="M200 115 L154 186 Q177 200 200 184 Q223 200 246 186 Z" fill="#F8FAFC" opacity="0.92"/>
+                    <path d="M200 185 L136 276 Q168 292 200 274 Q232 292 264 276 Z" fill="#F8FAFC" opacity="0.92"/>
+                `
+            },
+            gold: {
+                label: 'Ánh Kim Hoàng Gia',
+                grad1Start: '#785214',
+                grad1End: '#2E1C03',
+                grad2Start: '#A6721C',
+                grad2End: '#3D2605',
+                overlayHtml: `
+                    <path d="M146 146 Q200 176 254 146" fill="none" stroke="#FFF2CC" stroke-width="2.5" opacity="0.7"/>
+                    <path d="M112 236 Q200 276 288 236" fill="none" stroke="#FFF2CC" stroke-width="2.5" opacity="0.7"/>
+                    <path d="M82 332 Q200 378 318 332" fill="none" stroke="#FFF2CC" stroke-width="2.5" opacity="0.7"/>
+                `
+            },
+            berry: {
+                label: 'Đỏ Mâm Xôi',
+                grad1Start: '#7A1C2C',
+                grad1End: '#2E070E',
+                grad2Start: '#9E2438',
+                grad2End: '#420A14',
+                overlayHtml: `
+                    <circle cx="160" cy="158" r="5.5" fill="#FF8FA3" opacity="0.85"/>
+                    <circle cx="238" cy="164" r="5.5" fill="#FF8FA3" opacity="0.85"/>
+                    <circle cx="132" cy="252" r="6" fill="#FF8FA3" opacity="0.85"/>
+                    <circle cx="268" cy="258" r="6" fill="#FF8FA3" opacity="0.85"/>
+                    <circle cx="104" cy="352" r="6.5" fill="#FF8FA3" opacity="0.85"/>
+                    <circle cx="296" cy="352" r="6.5" fill="#FF8FA3" opacity="0.85"/>
+                `
+            }
+        };
+
+        function setTreeStyle(styleKey) {
+            const style = TREE_STYLES[styleKey] || TREE_STYLES.classic;
+            currentTreeStyle = styleKey in TREE_STYLES ? styleKey : 'classic';
+
+            const grad1 = document.getElementById('treeGrad1');
+            const grad2 = document.getElementById('treeGrad2');
+            if (grad1 && grad1.children.length >= 2) {
+                grad1.children[0].setAttribute('stop-color', style.grad1Start);
+                grad1.children[1].setAttribute('stop-color', style.grad1End);
+            }
+            if (grad2 && grad2.children.length >= 2) {
+                grad2.children[0].setAttribute('stop-color', style.grad2Start);
+                grad2.children[1].setAttribute('stop-color', style.grad2End);
+            }
+
+            const overlayEl = document.getElementById('treeStyleOverlay');
+            if (overlayEl) {
+                overlayEl.innerHTML = style.overlayHtml;
+            }
+
+            document.querySelectorAll('.tree-style-btn').forEach((btn) => {
+                btn.classList.remove('border-2', 'border-xmasGold');
+                btn.classList.add('border', 'border-white/15');
+            });
+            const activeBtn = document.getElementById(`tree-style-${currentTreeStyle}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border', 'border-white/15');
+                activeBtn.classList.add('border-2', 'border-xmasGold');
+            }
+
+            playMusicBoxTone(NOTES.E5, 0.16);
+            showToast('🌲', `Đã chuyển sang phong cách ${style.label}!`);
+        }
+        window.setTreeStyle = setTreeStyle;
 
         const GARLAND_STYLES = [
             { label: '✨ Dây Vàng Kim', stroke: '#F3C65F', dash: '7 4' },
