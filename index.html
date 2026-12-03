@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giáng Sinh An Lành 2026 - Gửi Trao Yêu Thương</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts hỗ trợ tiếng Việt sắc nét & nghệ thuật -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        script: ['Great Vibes', 'cursive'],
+                    },
+                    colors: {
+                        xmasNavy: '#071324',
+                        xmasDeepBlue: '#0F2342',
+                        xmasRed: '#8B1E24',
+                        xmasDarkRed: '#4A0E12',
+                        xmasPine: '#0D3B2E',
+                        xmasGold: '#F3C65F',
+                        xmasLightGold: '#FFF2CC',
+                    },
+                    animation: {
+                        'twinkle': 'twinkle 1.8s infinite alternate',
+                        'twinkle-slow': 'twinkle 3.2s infinite alternate',
+                        'float': 'float 4.5s ease-in-out infinite',
+                        'glow': 'glow 2.5s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        twinkle: {
+                            '0%': { opacity: '0.25', transform: 'scale(0.85)' },
+                            '100%': { opacity: '1', transform: 'scale(1.15)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' }
+                        },
+                        glow: {
+                            '0%': { filter: 'drop-shadow(0 0 6px rgba(243, 198, 95, 0.45))' },
+                            '100%': { filter: 'drop-shadow(0 0 22px rgba(243, 198, 95, 1))' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền trời đêm Giáng Sinh: Xanh navy đậm kết hợp ánh đỏ thẫm ấm áp */
+        body {
+            background: radial-gradient(circle at 50% 0%, #163059 0%, #071324 48%, #24080c 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Hiệu ứng kính mờ (Glassmorphism) */
+        .glass-navy {
+            background: rgba(15, 35, 66, 0.52);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(243, 198, 95, 0.25);
+            box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card-red {
+            background: linear-gradient(145deg, rgba(139, 30, 36, 0.72), rgba(74, 14, 18, 0.88));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(243, 198, 95, 0.35);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Đèn cây thông & dây đèn */
+        .tree-light {
+            transition: all 0.35s ease;
+        }
+        .lights-off .tree-light {
+            opacity: 0.18 !important;
+            filter: none !important;
+            animation: none !important;
+        }
+
+        /* Hộp quà rung lắc */
+        .gift-box {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+        .gift-box:hover {
+            transform: scale(1.12) rotate(-3deg);
+        }
+        .gift-box:active {
+            transform: scale(0.95);
+        }
+
+        /* Canvas tuyết rơi phủ toàn màn hình */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Mẫu thiệp Giáng Sinh */
+        .card-theme-classic {
+            background: linear-gradient(135deg, #8B1E24 0%, #4A0E12 100%);
+            border: 4px double #F3C65F;
+            color: #FFF2CC;
+        }
+        .card-theme-navy {
+            background: linear-gradient(135deg, #0F2342 0%, #071324 100%);
+            border: 4px double #F3C65F;
+            color: #FFF2CC;
+        }
+        .card-theme-pine {
+            background: linear-gradient(135deg, #0D3B2E 0%, #051F18 100%);
+            border: 4px double #F3C65F;
+            color: #ecfdf5;
+        }
+
+        /* Hiệu ứng thẻ lật 3D (Flip Card) cho mục Gợi ý Giáng Sinh */
+        .flip-card {
+            perspective: 1000px;
+            height: 290px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Tùy chỉnh thanh cuộn cho Bức tường điều ước */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(7, 19, 36, 0.4);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(243, 198, 95, 0.45);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-xmasGold selection:text-xmasNavy">
+
+    <!-- Canvas Tuyết Rơi Nhẹ Nhàng -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Thanh Điều Hướng & Bộ Phát Nhạc Giáng Sinh -->
+    <header class="sticky top-0 z-40 glass-navy border-b border-xmasGold/25">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <span class="text-2xl sm:text-3xl group-hover:scale-110 transition-transform">🎄</span>
+                <div>
+                    <span class="font-serif text-lg sm:text-xl font-bold text-xmasGold tracking-wide block leading-none">
+                        Giáng Sinh 2026
+                    </span>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-xmasLightGold/75">Gửi Trao Yêu Thương</span>
+                </div>
+            </a>
+
+            <!-- Menu điều hướng nhanh -->
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-xmasLightGold/90">
+                <a href="#countdown-section" class="hover:text-xmasGold transition">Đếm Ngược</a>
+                <a href="#tree-section" class="hover:text-xmasGold transition">Trang Trí Cây Thông</a>
+                <a href="#card-section" class="hover:text-xmasGold transition">Tạo Thiệp E-Card</a>
+                <a href="#wish-wall-section" class="hover:text-xmasGold transition">Tường Điều Ước</a>
+                <a href="#cozy-corner-section" class="hover:text-xmasGold transition">Góc Ấm Áp</a>
+            </nav>
+
+            <!-- Điều khiển Nhạc Nền Đưa File .MP3 Vào -->
+            <div class="flex items-center gap-2">
+                <button id="musicToggleBtn" onclick="toggleMusic()" class="flex items-center gap-2 bg-gradient-to-r from-xmasRed to-red-700 hover:from-red-700 hover:to-xmasRed text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg border border-xmasGold/60 transition transform active:scale-95">
+                    <i data-lucide="volume-2" id="musicIcon" class="w-4 h-4 text-xmasGold"></i>
+                    <span id="musicText">Tắt Nhạc</span>
+                </button>
+                <audio id="bgMusicPlayer" src="giangsinh.mp3" autoplay loop preload="auto"></audio>
+            </div>
+        </div>
+
+        <!-- Dây Đèn Giáng Sinh Nhấp Nháy Dọc Viền Header -->
+        <div id="headerFairyLights" class="w-full overflow-hidden py-1 bg-black/25 border-t border-white/5 flex justify-around items-center px-2" aria-hidden="true">
+            <!-- Các bóng đèn sẽ được tạo tự động bằng JS để trải đều trên mọi màn hình -->
+        </div>
+    </header>
+
+    <!-- Nội Dung Chính -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:py-12 space-y-16 sm:space-y-24">
+
+        <!-- 1. HERO & ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN ĐÊM GIÁNG SINH 24/12/2026 -->
+        <section id="countdown-section" class="text-center space-y-8 pt-2">
+            <div class="space-y-3 animate-float">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-xmasRed/40 border border-xmasGold/40 text-xmasGold text-xs sm:text-sm font-medium">
+                    <span>✨ Mùa Lễ Hội An Lành & Ấm Áp ✨</span>
+                </div>
+                <h1 class="font-script text-5xl sm:text-7xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-r from-xmasLightGold via-xmasGold to-amber-300 drop-shadow-[0_4px_16px_rgba(243,198,95,0.35)] py-2">
+                    Giáng Sinh An Lành 2026
+                </h1>
+                <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-200/90 font-light leading-relaxed px-2">
+                    Dưới bầu trời đêm lung linh ánh sao và tuyết trắng, chúc bạn cùng những người thân yêu một mùa Giáng Sinh 2026 ngập tràn bình an, tiếng cười và thật nhiều kỷ niệm ngọt ngào.
+                </p>
+            </div>
+
+            <!-- Khung Đồng Hồ Đếm Ngược -->
+            <div class="max-w-3xl mx-auto glass-card-red rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute -top-6 -left-6 text-6xl opacity-15 pointer-events-none">❄️</div>
+                <div class="absolute -bottom-6 -right-6 text-6xl opacity-15 pointer-events-none">🎄</div>
+
+                <h2 id="countdownTitle" class="font-serif text-lg sm:text-xl text-xmasGold mb-5 flex items-center justify-center gap-2">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                    <span>Đếm ngược đến Đêm Giáng Sinh 24/12/2026</span>
+                </h2>
+
+                <div id="countdownGrid" class="grid grid-cols-4 gap-2.5 sm:gap-5">
+                    <div class="bg-xmasNavy/60 rounded-2xl p-3 sm:p-5 border border-xmasGold/35 shadow-inner">
+                        <div id="days" class="font-serif text-3xl sm:text-5xl font-bold text-white">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-xmasGold mt-1 font-medium">Ngày</div>
+                    </div>
+                    <div class="bg-xmasNavy/60 rounded-2xl p-3 sm:p-5 border border-xmasGold/35 shadow-inner">
+                        <div id="hours" class="font-serif text-3xl sm:text-5xl font-bold text-white">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-xmasGold mt-1 font-medium">Giờ</div>
+                    </div>
+                    <div class="bg-xmasNavy/60 rounded-2xl p-3 sm:p-5 border border-xmasGold/35 shadow-inner">
+                        <div id="minutes" class="font-serif text-3xl sm:text-5xl font-bold text-white">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-xmasGold mt-1 font-medium">Phút</div>
+                    </div>
+                    <div class="bg-xmasNavy/60 rounded-2xl p-3 sm:p-5 border border-xmasGold/35 shadow-inner">
+                        <div id="seconds" class="font-serif text-3xl sm:text-5xl font-bold text-xmasGold">00</div>
+                        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-xmasGold mt-1 font-medium">Giây</div>
+                    </div>
+                </div>
+
+                <!-- Điểm Nhấn Đặc Biệt Khi Đếm Ngược Về 0 -->
+                <div id="countdownZeroBanner" class="hidden mt-6 pt-5 border-t border-xmasGold/30 space-y-3">
+                    <p class="font-script text-3xl sm:text-4xl text-xmasGold drop-shadow">
+                        ✨ Khoảnh Khắc Giáng Sinh Đã Tới! ✨
+                    </p>
+                    <p class="text-xs sm:text-sm text-xmasLightGold/90 max-w-xl mx-auto leading-relaxed">
+                        Ánh sao đêm Giáng Sinh đã bừng sáng! Cây thông của bạn đang rực rỡ nhất và một điều ước kỳ diệu đang chờ được gửi gắm.
+                    </p>
+                    <button type="button" onclick="triggerSpecialZeroMoment(true)" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-xmasGold text-xmasNavy font-bold text-xs sm:text-sm hover:bg-amber-300 transition shadow-lg">
+                        <span>🌟</span>
+                        <span>Mở Bất Ngờ Đêm Giáng Sinh</span>
+                    </button>
+                </div>
+
+                <!-- Nút Xem Trước Điều Đặc Biệt Khi Đếm Ngược Về 0 -->
+                <div id="previewZeroMomentWrap" class="mt-4">
+                    <button type="button" onclick="triggerSpecialZeroMoment(true)" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/30 hover:bg-black/45 border border-xmasGold/35 text-xs text-xmasLightGold transition">
+                        <span>✨</span>
+                        <span>Xem trước điều đặc biệt khi về 0</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TRÒ CHƠI NHỎ: TRANG TRÍ CÂY THÔNG NOEL TƯƠNG TÁC -->
+        <section id="tree-section" class="glass-navy rounded-3xl p-6 sm:p-10">
+            <div class="text-center max-w-2xl mx-auto mb-8 space-y-2">
+                <span class="text-xs uppercase tracking-[0.2em] text-xmasGold font-semibold">Mini-Game Tương Tác</span>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white">
+                    Trang Trí Cây Thông Noel Của Riêng Bạn
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    Chọn quả châu, chuông vàng, dây kim tuyến hoặc hộp quà rồi <strong>nhấp / kéo thả</strong> trực tiếp lên cây thông. Đừng quên chạm vào các hộp quà dưới gốc cây để mở lời chúc bất ngờ!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Bảng Dụng Cụ Trang Trí -->
+                <div class="lg:col-span-5 space-y-4 order-2 lg:order-1">
+                    <div class="bg-xmasNavy/70 rounded-2xl p-5 border border-xmasGold/25 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-serif text-lg text-xmasLightGold font-semibold flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-xmasGold"></i>
+                                Hộp Đồ Trang Trí
+                            </h3>
+                            <span id="ornamentCountBadge" class="text-xs bg-xmasRed/80 text-xmasLightGold px-2.5 py-1 rounded-full border border-xmasGold/30">
+                                Đã treo: 0 món
+                            </span>
+                        </div>
+
+                        <!-- Bật / Tắt Đèn & Dây Kim Tuyến -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="toggleLightsBtn" onclick="toggleTreeLights()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                <span id="lightsBtnText">Tắt Đèn Cây</span>
+                            </button>
+                            <button id="toggleGarlandBtn" onclick="toggleGarland()" class="py-2.5 px-3 rounded-xl bg-xmasRed/80 hover:bg-xmasRed border border-xmasGold/40 text-xmasLightGold font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="ribbon" class="w-4 h-4 text-xmasGold"></i>
+                                <span id="garlandBtnText">Ẩn Kim Tuyến</span>
+                            </button>
+                        </div>
+
+                        <!-- Chọn đồ trang trí (Hỗ trợ cả click chọn & kéo thả) -->
+                        <div class="space-y-2">
+                            <p class="text-xs text-slate-300">1. Chọn phụ kiện (hoặc kéo thả thẳng lên cây):</p>
+                            <div class="grid grid-cols-4 gap-2" id="ornamentSelector">
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '🔴')" onclick="selectOrnament('🔴')" data-orn="🔴" class="orn-btn bg-xmasGold/25 border-2 border-xmasGold rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">🔴</span>
+                                    <span class="text-[10px] text-slate-200">Châu Đỏ</span>
+                                </button>
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '🟡')" onclick="selectOrnament('🟡')" data-orn="🟡" class="orn-btn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">🟡</span>
+                                    <span class="text-[10px] text-slate-200">Châu Vàng</span>
+                                </button>
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '🔵')" onclick="selectOrnament('🔵')" data-orn="🔵" class="orn-btn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">🔵</span>
+                                    <span class="text-[10px] text-slate-200">Châu Xanh</span>
+                                </button>
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '🔔')" onclick="selectOrnament('🔔')" data-orn="🔔" class="orn-btn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">🔔</span>
+                                    <span class="text-[10px] text-slate-200">Chuông</span>
+                                </button>
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '❄️')" onclick="selectOrnament('❄️')" data-orn="❄️" class="orn-btn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">❄️</span>
+                                    <span class="text-[10px] text-slate-200">Bông Tuyết</span>
+                                </button>
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '🍬')" onclick="selectOrnament('🍬')" data-orn="🍬" class="orn-btn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">🍬</span>
+                                    <span class="text-[10px] text-slate-200">Kẹo Ngọt</span>
+                                </button>
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '🎀')" onclick="selectOrnament('🎀')" data-orn="🎀" class="orn-btn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">🎀</span>
+                                    <span class="text-[10px] text-slate-200">Nơ Đỏ</span>
+                                </button>
+                                <button type="button" draggable="true" ondragstart="handleDragStart(event, '🎁')" onclick="selectOrnament('🎁')" data-orn="🎁" class="orn-btn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing">
+                                    <span class="text-xl">🎁</span>
+                                    <span class="text-[10px] text-slate-200">Quà Nhỏ</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Đổi kiểu ngôi sao đỉnh cây & Tự động trang trí -->
+                        <div class="pt-1 flex flex-wrap gap-2">
+                            <button type="button" onclick="cycleTopStar()" class="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-xmasGold/30 text-xs font-medium text-xmasLightGold transition flex items-center justify-center gap-1.5">
+                                <span>⭐ Đổi Ngôi Sao Đỉnh</span>
+                            </button>
+                            <button type="button" onclick="autoDecorateTree()" class="flex-1 py-2.5 px-3 rounded-xl bg-xmasPine hover:bg-emerald-800 border border-xmasGold/40 text-xs font-medium text-white transition flex items-center justify-center gap-1.5">
+                                <span>✨ Trang Trí Nhanh</span>
+                            </button>
+                            <button type="button" onclick="clearCustomOrnaments()" class="py-2.5 px-3 rounded-xl bg-red-950/60 hover:bg-red-900/80 border border-red-400/30 text-xs text-red-200 transition" title="Gỡ hết đồ đã treo">
+                                Gỡ Hết
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khu Vực Cây Thông Noel SVG & Các Hộp Quà Dưới Gốc -->
+                <div class="lg:col-span-7 flex flex-col items-center justify-center order-1 lg:order-2 relative select-none">
+                    <div id="treeDropZone" ondragover="handleDragOver(event)" ondrop="handleDropOnTree(event)" class="relative w-full max-w-[390px] sm:max-w-[440px] cursor-pointer" title="Nhấp hoặc thả đồ trang trí lên cây thông!">
+                        <!-- SVG Cây Thông Noel -->
+                        <svg id="christmasTreeSvg" viewBox="0 0 400 465" class="w-full h-auto drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]">
+                            <defs>
+                                <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#FFF2CC" stop-opacity="1"/>
+                                    <stop offset="55%" stop-color="#F3C65F" stop-opacity="0.75"/>
+                                    <stop offset="100%" stop-color="#F3C65F" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#196F3D"/>
+                                    <stop offset="100%" stop-color="#09331E"/>
+                                </linearGradient>
+                                <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#229954"/>
+                                    <stop offset="100%" stop-color="#0D472A"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Bóng đổ dưới gốc -->
+                            <ellipse cx="200" cy="438" rx="145" ry="18" fill="rgba(0,0,0,0.5)" />
+
+                            <!-- Thân cây -->
+                            <rect x="178" y="368" width="44" height="65" rx="6" fill="#4E342E" />
+                            <rect x="178" y="368" width="16" height="65" rx="4" fill="#3E2723" />
+
+                            <!-- Tầng lá 1 (Dưới cùng) -->
+                            <path d="M200 185 L60 378 Q200 398 340 378 Z" fill="url(#treeGrad1)" />
+                            <!-- Tầng lá 2 (Giữa) -->
+                            <path d="M200 115 L92 282 Q200 300 308 282 Z" fill="url(#treeGrad2)" />
+                            <!-- Tầng lá 3 (Trên cùng) -->
+                            <path d="M200 48 L122 186 Q200 202 278 186 Z" fill="url(#treeGrad1)" />
+
+                            <!-- Dây kim tuyến vàng kim (Có thể bật/tắt) -->
+                            <g id="treeGarlandLayer" class="transition-opacity duration-300">
+                                <path d="M146 146 Q200 176 254 146" fill="none" stroke="#F3C65F" stroke-width="4" stroke-dasharray="7 4" opacity="0.9"/>
+                                <path d="M112 236 Q200 276 288 236" fill="none" stroke="#F3C65F" stroke-width="4.5" stroke-dasharray="7 4" opacity="0.9"/>
+                                <path d="M82 332 Q200 378 318 332" fill="none" stroke="#F3C65F" stroke-width="5" stroke-dasharray="7 4" opacity="0.9"/>
+                            </g>
+
+                            <!-- Ngôi sao đỉnh cây (Nhấp để đổi kiểu sao) -->
+                            <g id="topStarGroup" class="animate-glow cursor-pointer" onclick="event.stopPropagation(); cycleTopStar();">
+                                <circle cx="200" cy="42" r="36" fill="url(#starGlow)" />
+                                <polygon id="topStarShape" points="200,12 208,32 230,32 212,45 219,66 200,53 181,66 188,45 170,32 192,32" fill="#F3C65F" stroke="#FFF2CC" stroke-width="1.5"/>
+                            </g>
+
+                            <!-- Đèn nhấp nháy trên tán cây -->
+                            <g id="defaultLights">
+                                <circle class="tree-light animate-twinkle" cx="175" cy="122" r="6" fill="#FF5252" style="filter: drop-shadow(0 0 8px #FF5252)"/>
+                                <circle class="tree-light animate-twinkle-slow" cx="225" cy="136" r="6" fill="#FFD740" style="filter: drop-shadow(0 0 8px #FFD740)"/>
+                                <circle class="tree-light animate-twinkle" cx="195" cy="166" r="6" fill="#40C4FF" style="filter: drop-shadow(0 0 8px #40C4FF)"/>
+                                <circle class="tree-light animate-twinkle-slow" cx="145" cy="212" r="7" fill="#FFD740" style="filter: drop-shadow(0 0 8px #FFD740)"/>
+                                <circle class="tree-light animate-twinkle" cx="205" cy="222" r="7" fill="#FF5252" style="filter: drop-shadow(0 0 8px #FF5252)"/>
+                                <circle class="tree-light animate-twinkle-slow" cx="255" cy="246" r="7" fill="#69F0AE" style="filter: drop-shadow(0 0 8px #69F0AE)"/>
+                                <circle class="tree-light animate-twinkle" cx="165" cy="266" r="7" fill="#40C4FF" style="filter: drop-shadow(0 0 8px #40C4FF)"/>
+                                <circle class="tree-light animate-twinkle-slow" cx="120" cy="316" r="8" fill="#FF5252" style="filter: drop-shadow(0 0 10px #FF5252)"/>
+                                <circle class="tree-light animate-twinkle" cx="185" cy="312" r="8" fill="#FFD740" style="filter: drop-shadow(0 0 10px #FFD740)"/>
+                                <circle class="tree-light animate-twinkle-slow" cx="245" cy="326" r="8" fill="#40C4FF" style="filter: drop-shadow(0 0 10px #40C4FF)"/>
+                                <circle class="tree-light animate-twinkle" cx="290" cy="356" r="8" fill="#FFD740" style="filter: drop-shadow(0 0 10px #FFD740)"/>
+                                <circle class="tree-light animate-twinkle-slow" cx="140" cy="362" r="8" fill="#69F0AE" style="filter: drop-shadow(0 0 10px #69F0AE)"/>
+                            </g>
+
+                            <!-- Lớp chứa đồ trang trí do người dùng gắn lên -->
+                            <g id="customOrnamentsLayer"></g>
+                        </svg>
+
+                        <!-- Các hộp quà tương tác dưới gốc cây -->
+                        <div class="flex items-end justify-center gap-3 sm:gap-5 -mt-8 sm:-mt-10 relative z-20 px-2">
+                            <button type="button" onclick="openGift(0)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-red-600 to-red-900 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative">
+                                    <div class="w-3 h-full bg-xmasGold absolute"></div>
+                                    <div class="h-3 w-full bg-xmasGold absolute"></div>
+                                    <span class="relative z-10 text-xl">🎀</span>
+                                </div>
+                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà Bình An</span>
+                            </button>
+
+                            <button type="button" onclick="openGift(1)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-emerald-600 to-emerald-950 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative">
+                                    <div class="w-3.5 h-full bg-red-500 absolute"></div>
+                                    <div class="h-3.5 w-full bg-red-500 absolute"></div>
+                                    <span class="relative z-10 text-2xl">✨</span>
+                                </div>
+                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà May Mắn</span>
+                            </button>
+
+                            <button type="button" onclick="openGift(2)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-amber-500 to-yellow-700 rounded-xl border-2 border-white shadow-lg flex items-center justify-center relative">
+                                    <div class="w-3 h-full bg-red-800 absolute"></div>
+                                    <div class="h-3 w-full bg-red-800 absolute"></div>
+                                    <span class="relative z-10 text-xl">❤️</span>
+                                </div>
+                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà Yêu Thương</span>
+                            </button>
+
+                            <button type="button" onclick="openGift(3)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-12 h-14 sm:w-14 sm:h-16 bg-gradient-to-br from-blue-600 to-indigo-950 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative">
+                                    <div class="w-2.5 h-full bg-xmasGold absolute"></div>
+                                    <div class="h-2.5 w-full bg-xmasGold absolute"></div>
+                                    <span class="relative z-10 text-lg">🌟</span>
+                                </div>
+                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà Thành Công</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. KHU VỰC TỰ TẠO THIỆP GIÁNG SINH (E-CARD) -->
+        <section id="card-section" class="glass-navy rounded-3xl p-6 sm:p-10">
+            <div class="text-center max-w-2xl mx-auto mb-8 space-y-2">
+                <span class="text-xs uppercase tracking-[0.2em] text-xmasGold font-semibold">Thiệp Chúc Điện Tử</span>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white">
+                    Tự Tạo Thiệp Giáng Sinh Gửi Tặng
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    Chọn mẫu thiệp yêu thích, viết lời nhắn gửi riêng cho người thân hoặc bạn bè, sau đó tải ảnh thiệp chất lượng cao về máy hoặc sao chép lời chúc để gửi ngay.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Cột Nhập Thông Tin Thiệp -->
+                <div class="lg:col-span-5 space-y-4 bg-xmasNavy/70 p-5 sm:p-6 rounded-2xl border border-xmasGold/25">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-xmasGold mb-2">1. Chọn Phong Cách Thiệp</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setCardTheme('classic')" id="theme-btn-classic" class="theme-selector-btn py-2.5 px-2 rounded-xl text-xs font-semibold bg-xmasRed text-xmasLightGold border-2 border-xmasGold transition">
+                                Đỏ Ấm Áp
+                            </button>
+                            <button type="button" onclick="setCardTheme('navy')" id="theme-btn-navy" class="theme-selector-btn py-2.5 px-2 rounded-xl text-xs font-semibold bg-xmasDeepBlue text-slate-200 border border-white/20 transition">
+                                Đêm Sao Navy
+                            </button>
+                            <button type="button" onclick="setCardTheme('pine')" id="theme-btn-pine" class="theme-selector-btn py-2.5 px-2 rounded-xl text-xs font-semibold bg-xmasPine text-emerald-100 border border-white/20 transition">
+                                Xanh Rừng Thông
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="recipientInput" class="block text-xs font-semibold uppercase tracking-wider text-xmasGold mb-1.5">2. Tên Người Nhận</label>
+                        <input type="text" id="recipientInput" maxlength="40" placeholder="Ví dụ: Ba Mẹ yêu quý, Minh Anh..." value="Người bạn thân mến" oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="messageInput" class="text-xs font-semibold uppercase tracking-wider text-xmasGold">3. Lời Chúc Giáng Sinh</label>
+                            <button type="button" onclick="insertSampleWish()" class="text-[11px] text-xmasGold hover:underline flex items-center gap-1 font-medium">
+                                <i data-lucide="wand-2" class="w-3 h-3"></i> Đổi gợi ý hay
+                            </button>
+                        </div>
+                        <textarea id="messageInput" rows="4" maxlength="230" placeholder="Viết lời chúc của bạn tại đây..." oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold resize-none">Chúc bạn một mùa Giáng Sinh 2026 thật an lành, ấm áp bên những người thương yêu. Mong mọi ước mơ của bạn đều sẽ tỏa sáng rực rỡ trong năm mới!</textarea>
+                    </div>
+
+                    <div>
+                        <label for="senderInput" class="block text-xs font-semibold uppercase tracking-wider text-xmasGold mb-1.5">4. Tên Người Gửi</label>
+                        <input type="text" id="senderInput" maxlength="35" placeholder="Tên của bạn..." value="Thân mến từ tôi" oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
+                    </div>
+
+                    <!-- Nút Tải Ảnh & Sao Chép -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <button type="button" onclick="downloadCardImage()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Tải Ảnh Thiệp</span>
+                        </button>
+                        <button type="button" onclick="copyWishText()" class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-xmasGold/40 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="copy" class="w-4 h-4 text-xmasGold"></i>
+                            <span>Sao Chép Lời Chúc</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khung Xem Trước Thiệp Trực Tiếp -->
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <div id="cardPreviewBox" class="card-theme-classic w-full max-w-xl rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden transition-all duration-300">
+                        <!-- Họa tiết góc thiệp -->
+                        <div class="flex justify-between items-center text-2xl sm:text-3xl">
+                            <span>🎄</span>
+                            <span class="font-script text-3xl sm:text-4xl text-xmasGold drop-shadow">Merry Christmas 2026</span>
+                            <span>❄️</span>
+                        </div>
+
+                        <div class="my-6 sm:my-8 space-y-4 text-center px-2">
+                            <p class="font-serif italic text-lg sm:text-xl opacity-95">
+                                Gửi <span id="previewRecipient" class="font-bold underline decoration-xmasGold/70 underline-offset-4">Người bạn thân mến</span>,
+                            </p>
+                            <p id="previewMessage" class="text-sm sm:text-base leading-relaxed font-normal min-h-[88px] flex items-center justify-center">
+                                Chúc bạn một mùa Giáng Sinh 2026 thật an lành, ấm áp bên những người thương yêu. Mong mọi ước mơ của bạn đều sẽ tỏa sáng rực rỡ trong năm mới!
+                            </p>
+                        </div>
+
+                        <div class="flex items-end justify-between pt-4 border-t border-xmasGold/25">
+                            <div class="text-xs text-xmasGold/80 tracking-widest">24 • 12 • 2026</div>
+                            <div class="text-right">
+                                <span class="text-[11px] uppercase tracking-widest opacity-75 block">Thân gửi,</span>
+                                <span id="previewSender" class="font-serif font-bold text-base sm:text-lg text-xmasGold">Thân mến từ tôi</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3 text-center">
+                        * Thiệp được xuất trực tiếp bằng HTML5 Canvas sắc nét (PNG) để bạn dễ dàng gửi qua Zalo, Messenger hoặc Email.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. NỘI DUNG CHIA SẺ & KẾT NỐI: BỨC TƯỜNG ĐIỀU ƯỚC (WISH WALL - ĐỒNG BỘ THỜI GIAN THỰC) -->
+        <section id="wish-wall-section" class="glass-navy rounded-3xl p-6 sm:p-10">
+            <div class="text-center max-w-2xl mx-auto mb-8 space-y-2.5">
+                <span class="text-xs uppercase tracking-[0.2em] text-xmasGold font-semibold">Gắn Kết Yêu Thương</span>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white">
+                    Bức Tường Điều Ước Giáng Sinh 2026
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    Hãy viết lại một điều ước cho năm mới hoặc lời nhắn gửi yêu thương. Mọi lời chúc sẽ được đồng bộ trực tiếp để tất cả bạn bè và người thân cùng nhìn thấy!
+                </p>
+
+                <!-- Thanh trạng thái đồng bộ trực tiếp & Bộ đếm tổng số điều ước -->
+                <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                    <div id="syncStatusBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-xmasNavy/80 border border-xmasGold/30 text-xs font-medium text-slate-200">
+                        <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="syncStatusText">Đang kết nối đồng bộ...</span>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-xmasRed/50 border border-xmasGold/30 text-xs font-semibold text-xmasLightGold">
+                        <span>✨ Tổng số điều ước:</span>
+                        <span id="totalWishesCount" class="text-xmasGold font-bold">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Form gửi điều ước mới -->
+                <form id="wishWallForm" class="lg:col-span-4 bg-xmasNavy/75 p-5 sm:p-6 rounded-2xl border border-xmasGold/25 space-y-4">
+                    <h3 class="font-serif text-lg text-xmasGold font-semibold flex items-center gap-2">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                        Treo Điều Ước Của Bạn
+                    </h3>
+
+                    <div>
+                        <label for="wishAuthorInput" class="block text-xs font-medium text-slate-300 mb-1">Tên của bạn / Biệt danh</label>
+                        <input type="text" id="wishAuthorInput" required maxlength="30" placeholder="Ví dụ: Phúc, Gia đình nhỏ..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
+                    </div>
+
+                    <div>
+                        <label for="wishContentInput" class="block text-xs font-medium text-slate-300 mb-1">Điều ước hoặc lời nhắn</label>
+                        <textarea id="wishContentInput" required rows="3" maxlength="180" placeholder="Ước cho cả nhà luôn mạnh khỏe, bình an và một năm 2027 rực rỡ..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold resize-none"></textarea>
+                    </div>
+
+                    <!-- Chọn màu thẻ điều ước -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Chọn màu thẻ điều ước</label>
+                        <div class="grid grid-cols-2 gap-2" id="wishColorSelector">
+                            <button type="button" data-color="red" class="wish-color-btn py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#8B1E24] to-[#4A0E12] border-2 border-xmasGold text-xs font-semibold text-xmasLightGold flex items-center justify-center gap-1.5 transition">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span> Đỏ lễ hội
+                            </button>
+                            <button type="button" data-color="pine" class="wish-color-btn py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#0D3B2E] to-[#06221A] border border-white/20 text-xs font-semibold text-emerald-100 flex items-center justify-center gap-1.5 transition">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Xanh thông
+                            </button>
+                            <button type="button" data-color="gold" class="wish-color-btn py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-700/80 to-yellow-900/90 border border-white/20 text-xs font-semibold text-amber-100 flex items-center justify-center gap-1.5 transition">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span> Vàng kim
+                            </button>
+                            <button type="button" data-color="navy" class="wish-color-btn py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#0F2342] to-[#071324] border border-white/20 text-xs font-semibold text-sky-100 flex items-center justify-center gap-1.5 transition">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Xanh đêm
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chọn biểu tượng trang trí -->
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Biểu tượng đính kèm</label>
+                        <div class="flex gap-2" id="wishTagSelector">
+                            <button type="button" data-tag="🎄" class="wish-tag-btn flex-1 py-1.5 rounded-xl bg-xmasGold/25 border-2 border-xmasGold text-lg transition">🎄</button>
+                            <button type="button" data-tag="⭐" class="wish-tag-btn flex-1 py-1.5 rounded-xl bg-black/30 border border-white/15 text-lg transition">⭐</button>
+                            <button type="button" data-tag="🎁" class="wish-tag-btn flex-1 py-1.5 rounded-xl bg-black/30 border border-white/15 text-lg transition">🎁</button>
+                            <button type="button" data-tag="❤️" class="wish-tag-btn flex-1 py-1.5 rounded-xl bg-black/30 border border-white/15 text-lg transition">❤️</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitWishBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-xmasRed to-red-700 hover:from-red-700 hover:to-xmasRed disabled:opacity-60 text-white font-bold text-sm shadow-lg border border-xmasGold/50 transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4 text-xmasGold"></i>
+                        <span id="submitWishBtnText">Treo Lên Bức Tường</span>
+                    </button>
+                </form>
+
+                <!-- Danh sách thẻ điều ước đồng bộ trực tiếp -->
+                <div class="lg:col-span-8">
+                    <div id="wishWallGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[480px] overflow-y-auto pr-1 custom-scrollbar">
+                        <!-- Các thẻ điều ước được render trực tiếp từ Firestore -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. GỢI Ý HOẠT ĐỘNG & CÔNG THỨC GIÁNG SINH ẤM ÁP (THẺ LẬT MỞ) -->
+        <section id="cozy-corner-section" class="space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <span class="text-xs uppercase tracking-[0.2em] text-xmasGold font-semibold">Góc Nhỏ Đêm Đông</span>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white">
+                    Gợi Ý Ấm Áp Cho Đêm Giáng Sinh
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                    Chạm vào từng tấm thẻ bên dưới để khám phá công thức đồ uống, bánh ngọt và danh sách phim Giáng Sinh kinh điển để thưởng thức cùng người thân.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Thẻ 1: Công thức Ca Cao Nóng Marshmallow -->
+                <div class="flip-card cursor-pointer" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <!-- Mặt trước -->
+                        <div class="flip-card-front glass-card-red p-6 flex flex-col items-center justify-center text-center border-2 border-xmasGold/40">
+                            <span class="text-5xl mb-4 animate-float">☕</span>
+                            <span class="text-[11px] uppercase tracking-widest text-xmasGold font-semibold mb-1">Công Thức Đồ Uống</span>
+                            <h3 class="font-serif text-2xl font-bold text-white mb-3">Ca Cao Nóng Kẹo Dẻo</h3>
+                            <p class="text-xs text-slate-200/85 mb-5">Thức uống béo ngậy, ấm nồng cho những buổi tối se lạnh cuối năm.</p>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-xmasGold bg-black/30 px-3.5 py-1.5 rounded-full border border-xmasGold/30">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm để xem công thức
+                            </span>
+                        </div>
+                        <!-- Mặt sau -->
+                        <div class="flip-card-back glass-navy p-6 flex flex-col justify-between border-2 border-xmasGold">
+                            <div>
+                                <h4 class="font-serif text-lg font-bold text-xmasGold mb-2 flex items-center gap-2">
+                                    <span>☕</span> Cách Pha Nhanh (5 Phút)
+                                </h4>
+                                <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
+                                    <li><strong>Nguyên liệu:</strong> 250ml sữa tươi không đường, 2 thìa bột ca cao nguyên chất, 30g socola đen, 1 thìa đường nâu.</li>
+                                    <li><strong>Thực hiện:</strong> Đun ấm sữa trên lửa nhỏ (không sôi bùng), khuấy tan bột ca cao, đường và socola đen cho sánh mịn.</li>
+                                    <li><strong>Thưởng thức:</strong> Rót ra cốc, thả thêm vài viên kẹo dẻo Marshmallow và rắc chút bột quế.</li>
+                                </ul>
+                            </div>
+                            <span class="text-[11px] text-xmasGold/80 text-center pt-2 border-t border-white/10">Chạm lại để úp thẻ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thẻ 2: Bánh Quy Gừng Giáng Sinh -->
+                <div class="flip-card cursor-pointer" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <!-- Mặt trước -->
+                        <div class="flip-card-front glass-navy p-6 flex flex-col items-center justify-center text-center border-2 border-xmasGold/40">
+                            <span class="text-5xl mb-4 animate-float">🍪</span>
+                            <span class="text-[11px] uppercase tracking-widest text-xmasGold font-semibold mb-1">Bánh Ngọt Lễ Hội</span>
+                            <h3 class="font-serif text-2xl font-bold text-white mb-3">Bánh Quy Gừng Truyền Thống</h3>
+                            <p class="text-xs text-slate-200/85 mb-5">Mùi thơm dịu của gừng, quế và mật ong lan tỏa khắp gian bếp.</p>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-xmasGold bg-black/30 px-3.5 py-1.5 rounded-full border border-xmasGold/30">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm để xem công thức
+                            </span>
+                        </div>
+                        <!-- Mặt sau -->
+                        <div class="flip-card-back glass-card-red p-6 flex flex-col justify-between border-2 border-xmasGold">
+                            <div>
+                                <h4 class="font-serif text-lg font-bold text-xmasGold mb-2 flex items-center gap-2">
+                                    <span>🍪</span> Bí Quyết Bánh Giòn Thơm
+                                </h4>
+                                <ul class="text-xs text-slate-100 space-y-1.5 list-disc pl-4 leading-relaxed">
+                                    <li><strong>Nguyên liệu:</strong> 200g bột mì, 60g bơ lạt, 50g mật ong, 1 lòng đỏ trứng, 1 thìa bột gừng & bột quế.</li>
+                                    <li><strong>Thực hiện:</strong> Trộn đều bơ, mật ong, trứng rồi rây bột và gia vị vào nhào mịn. Cán mỏng 4mm và cắt hình người tuyết, cây thông.</li>
+                                    <li><strong>Nướng bánh:</strong> Nướng ở 175°C trong 10–12 phút, để nguội rồi vẽ trang trí bằng kem đường.</li>
+                                </ul>
+                            </div>
+                            <span class="text-[11px] text-xmasGold/80 text-center pt-2 border-t border-white/10">Chạm lại để úp thẻ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thẻ 3: Danh Sách Phim Giáng Sinh Hay -->
+                <div class="flip-card cursor-pointer" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <!-- Mặt trước -->
+                        <div class="flip-card-front glass-card-red p-6 flex flex-col items-center justify-center text-center border-2 border-xmasGold/40">
+                            <span class="text-5xl mb-4 animate-float">🎬</span>
+                            <span class="text-[11px] uppercase tracking-widest text-xmasGold font-semibold mb-1">Gợi Ý Giải Trí</span>
+                            <h3 class="font-serif text-2xl font-bold text-white mb-3">Top Phim Giáng Sinh Ấm Áp</h3>
+                            <p class="text-xs text-slate-200/85 mb-5">Những bộ phim ý nghĩa để quây quần xem cùng gia đình và bạn bè.</p>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-xmasGold bg-black/30 px-3.5 py-1.5 rounded-full border border-xmasGold/30">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm để xem danh sách
+                            </span>
+                        </div>
+                        <!-- Mặt sau -->
+                        <div class="flip-card-back glass-navy p-6 flex flex-col justify-between border-2 border-xmasGold">
+                            <div>
+                                <h4 class="font-serif text-lg font-bold text-xmasGold mb-2 flex items-center gap-2">
+                                    <span>🎬</span> 4 Bộ Phim Không Thể Bỏ Lỡ
+                                </h4>
+                                <ul class="text-xs text-slate-200 space-y-2 leading-relaxed">
+                                    <li><strong>1. Klaus (2019):</strong> Hoạt hình tuyệt đẹp và xúc động về nguồn gốc ông già Noel.</li>
+                                    <li><strong>2. Home Alone (Ở Nhà Một Mình):</strong> Hài hước kinh điển gắn liền với tuổi thơ.</li>
+                                    <li><strong>3. The Polar Express:</strong> Chuyến tàu tốc hành kỳ diệu đến Bắc Cực đêm Giáng Sinh.</li>
+                                    <li><strong>4. Last Christmas:</strong> Nhẹ nhàng, lãng mạn cùng giai điệu Giáng Sinh bất hủ.</li>
+                                </ul>
+                            </div>
+                            <span class="text-[11px] text-xmasGold/80 text-center pt-2 border-t border-white/10">Chạm lại để úp thẻ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-xmasGold/25 bg-xmasNavy/85 py-8 px-4 text-center space-y-2">
+        <p class="font-script text-2xl sm:text-3xl text-xmasGold">Merry Christmas & Happy New Year 2027</p>
+        <p class="text-xs text-slate-400">Chúc bạn và những người thân yêu một mùa Giáng Sinh 2026 bình an, ấm áp và tràn đầy hy vọng ✨</p>
+    </footer>
+
+    <!-- Modal Hộp Quà Bất Ngờ (Thay thế hoàn toàn alert()) -->
+    <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-card-red max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold">
+            <button type="button" onclick="closeGiftModal()" class="absolute top-4 right-4 text-slate-300 hover:text-white p-1" aria-label="Đóng hộp quà">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div id="giftModalEmoji" class="text-6xl mb-4 animate-bounce">🎁</div>
+            <h3 id="giftModalTitle" class="font-serif text-2xl font-bold text-xmasGold mb-3">Lời Chúc Bình An</h3>
+            <p id="giftModalText" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-6">
+                Nội dung lời chúc sẽ hiển thị ở đây.
+            </p>
+            <button type="button" onclick="closeGiftModal()" class="px-6 py-2.5 rounded-full bg-xmasGold text-xmasNavy font-bold text-sm hover:bg-amber-300 transition shadow-md">
+                Nhận Lời Chúc ❤️
+            </button>
+        </div>
+    </div>
+
+    <!-- Thông báo nổi (Toast) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-xmasDeepBlue border border-xmasGold text-white px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium">
+        <span id="toastIcon">✨</span>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
+    <!-- Modal Điều Đặc Biệt Khi Đồng Hồ Đếm Ngược Về 0 -->
+    <div id="zeroSpecialModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-navy max-w-lg w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold space-y-5">
+            <button type="button" onclick="closeZeroSpecialModal()" class="absolute top-4 right-4 text-slate-300 hover:text-white p-1" aria-label="Đóng điều đặc biệt">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div class="text-6xl animate-float">🌟🎄✨</div>
+            <div class="space-y-1">
+                <span class="text-[11px] uppercase tracking-[0.22em] text-xmasGold font-semibold">Khoảnh Khắc Kỳ Diệu</span>
+                <h3 class="font-script text-4xl sm:text-5xl text-xmasGold drop-shadow">
+                    Chúc Mừng Giáng Sinh 2026!
+                </h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                Đồng hồ đã điểm đúng khoảnh khắc thiêng liêng! Chúc bạn cùng những người thân yêu một mùa Giáng Sinh ngập tràn phép màu, bình an viên mãn và một năm mới 2027 rực rỡ trên mọi hành trình.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="#wish-wall-section" onclick="closeZeroSpecialModal()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-xmasRed to-red-700 hover:from-red-700 hover:to-xmasRed text-white font-bold text-xs sm:text-sm border border-xmasGold/60 shadow-lg transition">
+                    ✍️ Gửi Điều Ước Ngay
+                </a>
+                <button type="button" onclick="closeZeroSpecialModal()" class="px-5 py-2.5 rounded-full bg-xmasGold text-xmasNavy font-bold text-xs sm:text-sm hover:bg-amber-300 transition shadow-md">
+                    Tận Hưởng Đêm Đông ❤️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Khởi tạo biểu tượng Lucide
+        lucide.createIcons();
+
+        /* ==========================================================================
+           0. TẠO DÂY ĐÈN GIÁNG SINH NHẤP NHÁY DỌC VIỀN HEADER
+           ========================================================================== */
+        function renderHeaderFairyLights() {
+            const container = document.getElementById('headerFairyLights');
+            if (!container) return;
+            const colors = ['#FF5252', '#F3C65F', '#40C4FF', '#69F0AE', '#FF80AB'];
+            const count = window.innerWidth < 640 ? 14 : 28;
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const color = colors[i % colors.length];
+                const bulb = document.createElement('span');
+                bulb.className = i % 2 === 0 ? 'w-2 h-2.5 rounded-full animate-twinkle' : 'w-2 h-2.5 rounded-full animate-twinkle-slow';
+                bulb.style.backgroundColor = color;
+                bulb.style.boxShadow = `0 0 8px ${color}`;
+                bulb.style.animationDelay = `${(i % 5) * 0.35}s`;
+                container.appendChild(bulb);
+            }
+        }
+        renderHeaderFairyLights();
+
+        /* ==========================================================================
+           1. HIỆU ỨNG TUYẾT RƠI NHẸ NHÀNG TRÊN NỀN TRỜI ĐÊM (CANVAS)
+           ========================================================================== */
+        const snowCanvas = document.getElementById('snowCanvas');
+        const snowCtx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeSnowCanvas() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+        }
+
+        function initSnowflakes() {
+            resizeSnowCanvas();
+            const count = window.innerWidth < 640 ? 55 : 110;
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    radius: Math.random() * 3.2 + 1,
+                    speedY: Math.random() * 1.1 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.65 + 0.25,
+                    sway: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function animateSnow() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            for (let flake of snowflakes) {
+                flake.sway += 0.015;
+                flake.y += flake.speedY;
+                flake.x += flake.speedX + Math.sin(flake.sway) * 0.35;
+
+                if (flake.y > snowCanvas.height) {
+                    flake.y = -5;
+                    flake.x = Math.random() * snowCanvas.width;
+                }
+                if (flake.x > snowCanvas.width) flake.x = 0;
+                if (flake.x < 0) flake.x = snowCanvas.width;
+
+                snowCtx.beginPath();
+                snowCtx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                snowCtx.fill();
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeSnowCanvas();
+            renderHeaderFairyLights();
+        });
+
+        /* ==========================================================================
+           2. ĐƯA FILE NHẠC .MP3 TỪ THIẾT BỊ VÀO & TỰ ĐỘNG PHÁT NHẠC NỀN
+           ========================================================================== */
+        let isMusicPlaying = false;
+        let currentAudioUrl = null;
+        let chimeCtx = null;
+        let userManuallyPaused = false;
+
+        const NOTES = {
+            C5: 523.25, E5: 659.25, G5: 783.99, A5: 880.00
+        };
+
+        // Tự động phát nhạc ngay khi mở trang (và kích hoạt ngay lần tương tác đầu tiên nếu trình duyệt chặn autoplay)
+        function initAutoPlayMusic() {
+            const audioPlayer = document.getElementById('bgMusicPlayer');
+            if (!audioPlayer) return;
+            audioPlayer.volume = 0.65;
+
+            const tryStartAudio = () => {
+                if (isMusicPlaying || userManuallyPaused) return;
+                audioPlayer.play().then(() => {
+                    isMusicPlaying = true;
+                    updateMusicButtonUI(true);
+                    ['click', 'touchstart', 'keydown'].forEach(evt =>
+                        document.removeEventListener(evt, tryStartAudio)
+                    );
+                }).catch(() => {
+                    isMusicPlaying = false;
+                    updateMusicButtonUI(false);
+                });
+            };
+
+            tryStartAudio();
+            ['click', 'touchstart', 'keydown'].forEach(evt =>
+                document.addEventListener(evt, tryStartAudio, { passive: true })
+            );
+        }
+
+        function handleMusicUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Kiểm tra định dạng .mp3
+            const isMp3 = file.name.toLowerCase().endsWith('.mp3') || file.type === 'audio/mpeg' || file.type === 'audio/mp3';
+            if (!isMp3) {
+                showToast('⚠️', 'Vui lòng chọn đúng file nhạc định dạng .mp3 nhé!');
+                event.target.value = '';
+                return;
+            }
+
+            const audioPlayer = document.getElementById('bgMusicPlayer');
+
+            if (currentAudioUrl) {
+                URL.revokeObjectURL(currentAudioUrl);
+            }
+
+            currentAudioUrl = URL.createObjectURL(file);
+            audioPlayer.src = currentAudioUrl;
+            audioPlayer.volume = 0.65;
+            userManuallyPaused = false;
+
+            const cleanName = file.name.replace(/\.mp3$/i, "");
+
+            audioPlayer.play().then(() => {
+                isMusicPlaying = true;
+                updateMusicButtonUI(true);
+                showToast('🎵', `Đang phát: ${cleanName}.mp3`);
+            }).catch(() => {
+                isMusicPlaying = false;
+                updateMusicButtonUI(false);
+                showToast('🎶', `Đã đưa "${cleanName}.mp3" vào. Bấm "Bật Nhạc" để phát!`);
+            });
+        }
+
+        function toggleMusic() {
+            const audioPlayer = document.getElementById('bgMusicPlayer');
+
+            if (!audioPlayer.src) {
+                return;
+            }
+
+            if (!isMusicPlaying) {
+                userManuallyPaused = false;
+                audioPlayer.play().then(() => {
+                    isMusicPlaying = true;
+                    updateMusicButtonUI(true);
+                    showToast('🎵', 'Đang phát nhạc nền Giáng Sinh...');
+                }).catch(() => {
+                    showToast('⚠️', 'Không thể phát file .mp3 này, hãy thử file khác nhé!');
+                });
+            } else {
+                userManuallyPaused = true;
+                audioPlayer.pause();
+                isMusicPlaying = false;
+                updateMusicButtonUI(false);
+            }
+        }
+
+        function updateMusicButtonUI(playing) {
+            const btnText = document.getElementById('musicText');
+            const icon = document.getElementById('musicIcon');
+            btnText.textContent = playing ? 'Tắt Nhạc' : 'Bật Nhạc';
+            icon.setAttribute('data-lucide', playing ? 'volume-2' : 'volume-x');
+            lucide.createIcons();
+        }
+
+        function playMusicBoxTone(freq, duration) {
+            if (!freq) return;
+            try {
+                if (!chimeCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    chimeCtx = new AudioContextClass();
+                }
+                if (chimeCtx.state === 'suspended') chimeCtx.resume();
+
+                const now = chimeCtx.currentTime;
+                const osc = chimeCtx.createOscillator();
+                const gainNode = chimeCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gainNode.gain.setValueAtTime(0.001, now);
+                gainNode.gain.linearRampToValueAtTime(0.1, now + 0.02);
+                gainNode.gain.exponentialRampToValueAtTime(0.0008, now + duration * 1.2);
+
+                osc.connect(gainNode);
+                gainNode.connect(chimeCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration * 1.25);
+            } catch (e) {}
+        }
+
+        /* ==========================================================================
+           3. ĐỒNG HỒ ĐẾM NGƯỢC THỜI GIAN THỰC ĐẾN ĐÊM GIÁNG SINH 24/12/2026
+           ========================================================================== */
+        let hasTriggeredZeroSpecial = false;
+
+        // Hiệu ứng đặc biệt khi đồng hồ đếm về 0: bật đèn cây thông, tự tô điểm phụ kiện và mở hộp quà bất ngờ
+        function triggerSpecialZeroMoment(manualPreview = false) {
+            if (!manualPreview && hasTriggeredZeroSpecial) return;
+            if (!manualPreview) {
+                hasTriggeredZeroSpecial = true;
+            }
+
+            if (typeof lightsOn !== 'undefined' && !lightsOn) {
+                toggleTreeLights();
+            }
+            if (typeof autoDecorateTree === 'function') {
+                autoDecorateTree();
+            }
+
+            const modal = document.getElementById('zeroSpecialModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            playMusicBoxTone(NOTES.C5, 0.25);
+            setTimeout(() => playMusicBoxTone(NOTES.E5, 0.25), 140);
+            setTimeout(() => playMusicBoxTone(NOTES.G5, 0.35), 280);
+        }
+
+        function closeZeroSpecialModal() {
+            const modal = document.getElementById('zeroSpecialModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            // Mục tiêu: 00:00 Đêm Giáng Sinh 24/12/2026
+            const xmasEve2026 = new Date(2026, 11, 24, 0, 0, 0);
+            const xmasDayEnd2026 = new Date(2026, 11, 25, 23, 59, 59);
+            const diff = xmasEve2026 - now;
+            const zeroBanner = document.getElementById('countdownZeroBanner');
+
+            if (diff <= 0 && now <= xmasDayEnd2026) {
+                document.getElementById('countdownTitle').innerHTML = '<span>🎄 Chúc Mừng Đêm Giáng Sinh 24/12/2026 An Lành! 🎄</span>';
+                ['days', 'hours', 'minutes', 'seconds'].forEach(id => {
+                    document.getElementById(id).textContent = '00';
+                });
+                if (zeroBanner) zeroBanner.classList.remove('hidden');
+                triggerSpecialZeroMoment(false);
+                return;
+            }
+
+            if (zeroBanner) zeroBanner.classList.add('hidden');
+
+            const target = diff > 0 ? xmasEve2026 : new Date(now.getFullYear() + 1, 11, 24, 0, 0, 0);
+            const remaining = target - now;
+
+            const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
+            const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((remaining / 1000 / 60) % 60);
+            const s = Math.floor((remaining / 1000) % 60);
+
+            document.getElementById('days').textContent = String(d).padStart(2, '0');
+            document.getElementById('hours').textContent = String(h).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* ==========================================================================
+           4. TRÒ CHƠI NHỎ: TRANG TRÍ CÂY THÔNG NOEL & MỞ QUÀ BẤT NGỜ
+           ========================================================================== */
+        let selectedOrnament = '🔴';
+        let lightsOn = true;
+        let garlandVisible = true;
+        let customOrnamentCount = 0;
+        let starStyleIndex = 0;
+
+        const STAR_STYLES = [
+            { points: '200,12 208,32 230,32 212,45 219,66 200,53 181,66 188,45 170,32 192,32', fill: '#F3C65F', stroke: '#FFF2CC' },
+            { points: '200,8 206,30 228,36 206,42 200,64 194,42 172,36 194,30', fill: '#FFF2CC', stroke: '#F3C65F' },
+            { points: '200,12 208,32 230,32 212,45 219,66 200,53 181,66 188,45 170,32 192,32', fill: '#FF5252', stroke: '#F3C65F' }
+        ];
+
+        function selectOrnament(emoji) {
+            selectedOrnament = emoji;
+            document.querySelectorAll('.orn-btn').forEach(btn => {
+                if (btn.dataset.orn === emoji) {
+                    btn.classList.add('bg-xmasGold/25', 'border-2', 'border-xmasGold');
+                    btn.classList.remove('bg-black/30', 'border-white/15');
+                } else {
+                    btn.classList.remove('bg-xmasGold/25', 'border-2', 'border-xmasGold');
+                    btn.classList.add('bg-black/30', 'border-white/15');
+                }
+            });
+        }
+
+        function updateOrnamentCounter() {
+            const layer = document.getElementById('customOrnamentsLayer');
+            customOrnamentCount = layer.children.length;
+            document.getElementById('ornamentCountBadge').textContent = `Đã treo: ${customOrnamentCount} món`;
+        }
+
+        function placeOrnamentAtSvgCoords(svgX, svgY, emoji) {
+            // Giới hạn tọa độ nằm trong tán cây thông (y từ 85 đến 380)
+            const clampedY = Math.max(85, Math.min(375, svgY));
+            const halfWidthAtY = ((clampedY - 48) / (378 - 48)) * 125;
+            const clampedX = Math.max(200 - halfWidthAtY, Math.min(200 + halfWidthAtY, svgX));
+
+            const layer = document.getElementById('customOrnamentsLayer');
+            const textEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            textEl.setAttribute('x', clampedX);
+            textEl.setAttribute('y', clampedY);
+            textEl.setAttribute('font-size', '22');
+            textEl.setAttribute('text-anchor', 'middle');
+            textEl.setAttribute('dominant-baseline', 'central');
+            textEl.style.cursor = 'pointer';
+            textEl.style.userSelect = 'none';
+            textEl.textContent = emoji;
+
+            // Cho phép bấm vào món đồ đã treo để gỡ riêng món đó
+            textEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                textEl.remove();
+                updateOrnamentCounter();
+            });
+
+            layer.appendChild(textEl);
+            updateOrnamentCounter();
+            playMusicBoxTone(NOTES.G5, 0.14);
+        }
+
+        // Nhấp trực tiếp lên SVG cây thông để treo phụ kiện
+        document.getElementById('christmasTreeSvg').addEventListener('click', function (e) {
+            const svg = this;
+            const pt = svg.createSVGPoint();
+            pt.x = e.clientX;
+            pt.y = e.clientY;
+            const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+            placeOrnamentAtSvgCoords(svgP.x, svgP.y, selectedOrnament);
+        });
+
+        // Hỗ trợ kéo thả (Drag & Drop) từ hộp phụ kiện lên cây thông
+        let draggedEmoji = '🔴';
+        function handleDragStart(e, emoji) {
+            draggedEmoji = emoji;
+            selectOrnament(emoji);
+        }
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+        function handleDropOnTree(e) {
+            e.preventDefault();
+            const svg = document.getElementById('christmasTreeSvg');
+            const pt = svg.createSVGPoint();
+            pt.x = e.clientX;
+            pt.y = e.clientY;
+            const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+            placeOrnamentAtSvgCoords(svgP.x, svgP.y, draggedEmoji);
+        }
+
+        function toggleTreeLights() {
+            lightsOn = !lightsOn;
+            const treeSvg = document.getElementById('christmasTreeSvg');
+            const btnText = document.getElementById('lightsBtnText');
+            if (lightsOn) {
+                treeSvg.classList.remove('lights-off');
+                btnText.textContent = 'Tắt Đèn Cây';
+                showToast('💡', 'Đã bật đèn cây thông lung linh!');
+            } else {
+                treeSvg.classList.add('lights-off');
+                btnText.textContent = 'Bật Đèn Cây';
+            }
+        }
+
+        function toggleGarland() {
+            garlandVisible = !garlandVisible;
+            const garland = document.getElementById('treeGarlandLayer');
+            const btnText = document.getElementById('garlandBtnText');
+            garland.style.opacity = garlandVisible ? '1' : '0';
+            btnText.textContent = garlandVisible ? 'Ẩn Kim Tuyến' : 'Hiện Kim Tuyến';
+        }
+
+        function cycleTopStar() {
+            starStyleIndex = (starStyleIndex + 1) % STAR_STYLES.length;
+            const style = STAR_STYLES[starStyleIndex];
+            const starShape = document.getElementById('topStarShape');
+            starShape.setAttribute('points', style.points);
+            starShape.setAttribute('fill', style.fill);
+            starShape.setAttribute('stroke', style.stroke);
+            playMusicBoxTone(NOTES.C5, 0.2);
+        }
+
+        function autoDecorateTree() {
+            const emojis = ['🔴', '🟡', '🔵', '🔔', '❄️', '🍬', '🎀'];
+            for (let i = 0; i < 8; i++) {
+                const randY = Math.random() * 265 + 95;
+                const maxSpread = ((randY - 48) / (378 - 48)) * 115;
+                const randX = 200 + (Math.random() * 2 - 1) * maxSpread;
+                const randEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                placeOrnamentAtSvgCoords(randX, randY, randEmoji);
+            }
+            showToast('🎄', 'Đã trang trí thêm các phụ kiện lấp lánh!');
+        }
+
+        function clearCustomOrnaments() {
+            document.getElementById('customOrnamentsLayer').innerHTML = '';
+            updateOrnamentCounter();
+            showToast('✨', 'Đã làm mới cây thông!');
+        }
+
+        // Mở hộp quà bí mật dưới gốc cây
+        const GIFT_MESSAGES = [
+            {
+                emoji: '🕊️',
+                title: 'Hộp Quà Bình An',
+                text: 'Chúc bạn và gia đình một mùa Giáng Sinh 2026 thật bình yên, tâm hồn thư thái và luôn được che chở bởi những điều ấm áp nhất.'
+            },
+            {
+                emoji: '🍀',
+                title: 'Hộp Quà May Mắn',
+                text: 'Gửi tặng bạn thật nhiều may mắn trong những ngày cuối năm 2026 và suốt năm mới 2027. Mọi dự định ấp ủ đều sẽ hanh thông!'
+            },
+            {
+                emoji: '💝',
+                title: 'Hộp Quà Yêu Thương',
+                text: 'Mong rằng dù ở bất cứ đâu, bạn luôn cảm nhận được tình yêu thương trọn vẹn từ gia đình, bạn bè và những người trân quý bạn.'
+            },
+            {
+                emoji: '🏆',
+                title: 'Hộp Quà Thành Công',
+                text: 'Chúc cho mọi nỗ lực của bạn trong năm qua sẽ đơm hoa kết trái rực rỡ, mở ra một chặng đường mới đầy tự hào và hạnh phúc!'
+            }
+        ];
+
+        function openGift(index) {
+            const gift = GIFT_MESSAGES[index];
+            document.getElementById('giftModalEmoji').textContent = gift.emoji;
+            document.getElementById('giftModalTitle').textContent = gift.title;
+            document.getElementById('giftModalText').textContent = gift.text;
+            const modal = document.getElementById('giftModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            playMusicBoxTone(NOTES.E5, 0.25);
+        }
+
+        function closeGiftModal() {
+            const modal = document.getElementById('giftModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* ==========================================================================
+           5. TRÌNH TẠO THIỆP GIÁNG SINH (E-CARD) & XUẤT ẢNH HTML5 CANVAS
+           ========================================================================== */
+        let currentCardTheme = 'classic';
+
+        const SAMPLE_WISHES = [
+            'Chúc bạn một mùa Giáng Sinh 2026 thật an lành, ấm áp bên những người thương yêu. Mong mọi ước mơ của bạn đều sẽ tỏa sáng rực rỡ trong năm mới!',
+            'Giáng Sinh đã về! Chúc gia đình mình luôn dồi dào sức khỏe, tràn ngập tiếng cười và mãi gắn kết yêu thương trong từng khoảnh khắc.',
+            'Gửi đến bạn lời chúc Giáng Sinh ngọt ngào nhất. Chúc bạn một mùa đông không lạnh, công việc thuận lợi và luôn giữ nụ cười rạng rỡ trên môi!',
+            'Merry Christmas 2026! Cảm ơn bạn đã luôn đồng hành và mang lại thật nhiều niềm vui trong năm qua. Chúc tình bạn của chúng ta mãi bền chặt!'
+        ];
+        let sampleWishIndex = 0;
+
+        function setCardTheme(theme) {
+            currentCardTheme = theme;
+            const box = document.getElementById('cardPreviewBox');
+            box.classList.remove('card-theme-classic', 'card-theme-navy', 'card-theme-pine');
+            box.classList.add(`card-theme-${theme}`);
+
+            document.querySelectorAll('.theme-selector-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-xmasGold');
+                btn.classList.add('border', 'border-white/20');
+            });
+            const activeBtn = document.getElementById(`theme-btn-${theme}`);
+            activeBtn.classList.remove('border', 'border-white/20');
+            activeBtn.classList.add('border-2', 'border-xmasGold');
+        }
+
+        function updateCardPreview() {
+            const recipient = document.getElementById('recipientInput').value.trim() || 'Người bạn thân mến';
+            const message = document.getElementById('messageInput').value.trim() || 'Chúc mừng Giáng Sinh An Lành 2026!';
+            const sender = document.getElementById('senderInput').value.trim() || 'Thân mến từ tôi';
+
+            document.getElementById('previewRecipient').textContent = recipient;
+            document.getElementById('previewMessage').textContent = message;
+            document.getElementById('previewSender').textContent = sender;
+        }
+
+        function insertSampleWish() {
+            sampleWishIndex = (sampleWishIndex + 1) % SAMPLE_WISHES.length;
+            document.getElementById('messageInput').value = SAMPLE_WISHES[sampleWishIndex];
+            updateCardPreview();
+        }
+
+        // Vẽ thiệp lên HTML5 Canvas độ phân giải cao (1200x760) và tải xuống
+        function downloadCardImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            canvas.height = 760;
+            const ctx = canvas.getContext('2d');
+
+            // 1. Nền Gradient theo mẫu thiệp
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            if (currentCardTheme === 'navy') {
+                grad.addColorStop(0, '#0F2342');
+                grad.addColorStop(1, '#071324');
+            } else if (currentCardTheme === 'pine') {
+                grad.addColorStop(0, '#0D3B2E');
+                grad.addColorStop(1, '#051F18');
+            } else {
+                grad.addColorStop(0, '#8B1E24');
+                grad.addColorStop(1, '#4A0E12');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Bông tuyết trang trí chìm trên thiệp
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+            for (let i = 0; i < 65; i++) {
+                ctx.beginPath();
+                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 4 + 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 3. Khung viền vàng kim sang trọng
+            ctx.strokeStyle = '#F3C65F';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+
+            // 4. Tiêu đề thiệp
+            ctx.fillStyle = '#F3C65F';
+            ctx.font = 'italic 64px "Playfair Display", Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Merry Christmas 2026', canvas.width / 2, 155);
+
+            // 5. Tên người nhận
+            const recipient = document.getElementById('recipientInput').value.trim() || 'Người bạn thân mến';
+            ctx.fillStyle = '#FFF2CC';
+            ctx.font = 'italic 34px "Playfair Display", Georgia, serif';
+            ctx.fillText(`Gửi ${recipient},`, canvas.width / 2, 245);
+
+            // 6. Nội dung lời chúc (Tự động ngắt dòng)
+            const message = document.getElementById('messageInput').value.trim() || 'Chúc mừng Giáng Sinh An Lành 2026!';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '30px "Montserrat", Arial, sans-serif';
+            wrapCanvasText(ctx, message, canvas.width / 2, 340, 960, 48);
+
+            // 7. Đường kẻ ngang & Chữ ký người gửi
+            ctx.strokeStyle = 'rgba(243, 198, 95, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(110, 600);
+            ctx.lineTo(canvas.width - 110, 600);
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = 'rgba(243, 198, 95, 0.85)';
+            ctx.font = '24px "Montserrat", Arial, sans-serif';
+            ctx.fillText('24 • 12 • 2026', 110, 660);
+
+            const sender = document.getElementById('senderInput').value.trim() || 'Thân mến từ tôi';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#FFF2CC';
+            ctx.font = '22px "Montserrat", Arial, sans-serif';
+            ctx.fillText('Thân gửi,', canvas.width - 110, 638);
+            ctx.fillStyle = '#F3C65F';
+            ctx.font = 'bold 32px "Playfair Display", Georgia, serif';
+            ctx.fillText(sender, canvas.width - 110, 678);
+
+            // Tải ảnh về máy
+            const link = document.createElement('a');
+            link.download = 'Thiep-Giang-Sinh-2026.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('🖼️', 'Đã tải ảnh thiệp Giáng Sinh 2026 về máy!');
+        }
+
+        function wrapCanvasText(context, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let currentY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = context.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    context.fillText(line.trim(), x, currentY);
+                    line = words[n] + ' ';
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            context.fillText(line.trim(), x, currentY);
+        }
+
+        function copyWishText() {
+            const recipient = document.getElementById('recipientInput').value.trim() || 'Bạn';
+            const message = document.getElementById('messageInput').value.trim();
+            const sender = document.getElementById('senderInput').value.trim() || 'Tôi';
+            const fullText = `🎄✨ Giáng Sinh An Lành 2026 ✨🎄\nGửi ${recipient},\n${message}\n— Thân gửi từ ${sender}`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = fullText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋', 'Đã sao chép lời chúc để gửi tặng!');
+            } catch (err) {
+                showToast('⚠️', 'Không thể tự động sao chép, bạn hãy chọn thủ công nhé.');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        /* ==========================================================================
+           6. THÔNG BÁO NỔI (TOAST) & KHỞI CHẠY HIỆU ỨNG TRANG
+           ========================================================================== */
+        let toastTimer = null;
+        function showToast(icon, message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3200);
+        }
+
+        // Gắn ra window để module Firebase có thể gọi trực tiếp
+        window.showToast = showToast;
+        window.playXmasChime = function () {
+            playMusicBoxTone(NOTES.A5, 0.22);
+        };
+
+        window.onload = function () {
+            initSnowflakes();
+            animateSnow();
+            initAutoPlayMusic();
+        };
+    </script>
+
+    <!-- ==========================================================================
+         7. TÍCH HỢP FIREBASE FIRESTORE ĐỒNG BỘ THỜI GIAN THỰC CHO BỨC TƯỜNG ĐIỀU ƯỚC
+         ========================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            updateDoc,
+            onSnapshot,
+            increment
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Cấu hình môi trường Firebase
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'giang-sinh-2026-default';
+        const fallbackFirebaseConfig = {
+            apiKey: "AIzaSyDqeYudubN0uNMzQNaUDuHHNG08si4a8A0",
+            authDomain: "giang-sinh-2026.firebaseapp.com",
+            projectId: "giang-sinh-2026",
+            storageBucket: "giang-sinh-2026.firebasestorage.app",
+            messagingSenderId: "617083491705",
+            appId: "1:617083491705:web:96f862bafe7880c485cba8"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : fallbackFirebaseConfig;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let initPromise = null;
+        let lastConnectionError = '';
+        let selectedWishTag = '🎄';
+        let selectedWishColor = 'red';
+        // Bộ nhớ tạm trong phiên để chống spam thả tim liên tục trên trình duyệt hiện tại
+        const likedInSession = new Set();
+
+        // Kiểu giao diện theo màu thẻ người dùng chọn
+        const CARD_COLOR_STYLES = {
+            red: 'bg-gradient-to-br from-[#8B1E24]/85 to-[#4A0E12]/95 border border-xmasGold/40',
+            pine: 'bg-gradient-to-br from-[#0D3B2E]/85 to-[#06221A]/95 border border-emerald-400/35',
+            gold: 'bg-gradient-to-br from-amber-800/80 to-yellow-950/90 border border-xmasGold/60',
+            navy: 'bg-gradient-to-br from-[#0F2342]/85 to-[#071324]/95 border border-sky-400/35'
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatRelativeTime(timestamp) {
+            if (!timestamp) return 'Vừa xong';
+            const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+            if (diffSec < 60) return 'Vừa xong';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} phút trước`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${diffHour} giờ trước`;
+            const diffDay = Math.floor(diffHour / 24);
+            return `${diffDay} ngày trước`;
+        }
+
+        function setSyncStatus(isOnline, text) {
+            const dot = document.getElementById('syncStatusDot');
+            const label = document.getElementById('syncStatusText');
+            if (!dot || !label) return;
+            label.textContent = text;
+            if (isOnline) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+            }
+        }
+
+        // Xử lý chọn màu thẻ điều ước
+        document.querySelectorAll('.wish-color-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                selectedWishColor = btn.dataset.color || 'red';
+                document.querySelectorAll('.wish-color-btn').forEach((b) => {
+                    b.classList.remove('border-2', 'border-xmasGold');
+                    b.classList.add('border', 'border-white/20');
+                });
+                btn.classList.remove('border', 'border-white/20');
+                btn.classList.add('border-2', 'border-xmasGold');
+            });
+        });
+
+        // Xử lý chọn biểu tượng đính kèm
+        document.querySelectorAll('.wish-tag-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                selectedWishTag = btn.dataset.tag || '🎄';
+                document.querySelectorAll('.wish-tag-btn').forEach((b) => {
+                    b.classList.remove('bg-xmasGold/25', 'border-2', 'border-xmasGold');
+                    b.classList.add('bg-black/30', 'border', 'border-white/15');
+                });
+                btn.classList.remove('bg-black/30', 'border', 'border-white/15');
+                btn.classList.add('bg-xmasGold/25', 'border-2', 'border-xmasGold');
+            });
+        });
+
+        // Thả tim cho thẻ điều ước
+        async function likeWishCard(wishId) {
+            if (!db || !currentUser) {
+                window.showToast('⚠️', 'Hệ thống đang kết nối, vui lòng thử lại sau giây lát.');
+                return;
+            }
+            if (likedInSession.has(wishId)) {
+                window.showToast('❤️', 'Bạn đã thả tim cho điều ước này rồi!');
+                return;
+            }
+            likedInSession.add(wishId);
+            try {
+                const wishDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'wishes', wishId);
+                await updateDoc(wishDocRef, {
+                    likes: increment(1)
+                });
+                if (typeof window.playXmasChime === 'function') {
+                    window.playXmasChime();
+                }
+            } catch (error) {
+                likedInSession.delete(wishId);
+                console.error('Lỗi khi thả tim:', error);
+            }
+        }
+
+        // Render danh sách thẻ điều ước ra giao diện (hoặc hiển thị trạng thái trống ấm áp)
+        function renderWishCards(wishesList) {
+            const grid = document.getElementById('wishWallGrid');
+            const counter = document.getElementById('totalWishesCount');
+            if (!grid) return;
+
+            counter.textContent = wishesList.length;
+            grid.innerHTML = '';
+
+            // Hiển thị Empty State ấm áp khi chưa có lời chúc nào trên Firestore
+            if (wishesList.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-1 sm:col-span-2 flex flex-col items-center justify-center text-center py-14 px-6 rounded-2xl bg-xmasNavy/50 border border-dashed border-xmasGold/35 space-y-3">
+                        <div class="text-5xl animate-float">🎄🎁</div>
+                        <h4 class="font-serif text-lg sm:text-xl font-semibold text-xmasGold">
+                            Bức Tường Điều Ước Đang Chờ Đợi
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
+                            Chưa có điều ước nào được treo lên. Hãy là người đầu tiên gửi lời chúc Giáng Sinh nhé!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sắp xếp mới nhất lên đầu trong bộ nhớ JavaScript
+            const sortedWishes = [...wishesList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            sortedWishes.forEach((wish) => {
+                const cardStyle = CARD_COLOR_STYLES[wish.color] || CARD_COLOR_STYLES.red;
+                const isLiked = likedInSession.has(wish.id);
+                const cardEl = document.createElement('div');
+                cardEl.className = `${cardStyle} rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg transition transform hover:-translate-y-0.5`;
+
+                cardEl.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-2xl">${escapeHtml(wish.tag || '🎄')}</span>
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-black/30 text-slate-300 border border-white/10">
+                                ${formatRelativeTime(wish.createdAt)}
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-100 leading-relaxed break-words">
+                            "${escapeHtml(wish.content)}"
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                        <span class="font-serif text-sm font-semibold text-xmasGold truncate max-w-[65%]">
+                            — ${escapeHtml(wish.author)}
+                        </span>
+                        <button type="button" data-wish-id="${escapeHtml(wish.id)}" class="like-wish-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition ${
+                            isLiked
+                                ? 'bg-rose-600/80 text-white border border-rose-300/60'
+                                : 'bg-black/35 hover:bg-rose-600/40 text-xmasLightGold border border-xmasGold/30'
+                        }">
+                            <span>❤️</span>
+                            <span>${Number(wish.likes) || 0}</span>
+                        </button>
+                    </div>
+                `;
+
+                const likeBtn = cardEl.querySelector('.like-wish-btn');
+                likeBtn.addEventListener('click', () => likeWishCard(wish.id));
+                grid.appendChild(cardEl);
+            });
+        }
+
+        // Gửi điều ước mới lên Firestore
+        const wishForm = document.getElementById('wishWallForm');
+        if (wishForm) {
+            wishForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const authorInput = document.getElementById('wishAuthorInput');
+                const contentInput = document.getElementById('wishContentInput');
+                const submitBtn = document.getElementById('submitWishBtn');
+                const submitBtnText = document.getElementById('submitWishBtnText');
+
+                const author = authorInput.value.trim();
+                const content = contentInput.value.trim();
+                if (!author || !content) return;
+
+                // Nếu chưa kết nối hoặc kết nối trước đó lỗi, thử khởi tạo lại ngay lúc bấm gửi
+                if (!db || !currentUser) {
+                    submitBtn.disabled = true;
+                    submitBtnText.textContent = 'Đang kết nối máy chủ...';
+                    await initFirebaseWishWall(true);
+                }
+
+                if (!db || !currentUser) {
+                    const reason = lastConnectionError
+                        ? `Lỗi kết nối (${lastConnectionError}). Hãy kiểm tra Anonymous Auth & Firestore trên Firebase Console!`
+                        : 'Chưa thể kết nối máy chủ đồng bộ. Hãy kiểm tra Anonymous Auth & Firestore trên Firebase Console!';
+                    window.showToast('⚠️', reason);
+                    submitBtn.disabled = false;
+                    submitBtnText.textContent = 'Treo Lên Bức Tường';
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtnText.textContent = 'Đang treo điều ước...';
+
+                try {
+                    const wishesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
+                    await addDoc(wishesColRef, {
+                        author,
+                        content,
+                        tag: selectedWishTag,
+                        color: selectedWishColor,
+                        likes: 0,
+                        createdAt: Date.now(),
+                        uid: currentUser.uid
+                    });
+
+                    contentInput.value = '';
+                    if (typeof window.playXmasChime === 'function') {
+                        window.playXmasChime();
+                    }
+                    window.showToast('🎄', 'Điều ước của bạn đã được treo lên bức tường!');
+                } catch (error) {
+                    console.error('Lỗi khi gửi điều ước:', error);
+                    window.showToast('⚠️', `Không thể gửi điều ước (${error.code || 'lỗi quyền/mạng'}).`);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtnText.textContent = 'Treo Lên Bức Tường';
+                }
+            });
+        }
+
+        // Khởi tạo xác thực Firebase trước khi thực hiện bất kỳ truy vấn Firestore nào
+        async function initFirebaseWishWall(forceRetry = false) {
+            if (initPromise && !forceRetry) {
+                return initPromise;
+            }
+            if (db && currentUser && !forceRetry) {
+                return true;
+            }
+
+            if (!firebaseConfig) {
+                setSyncStatus(false, 'Chế độ xem trước (Chưa cấu hình máy chủ)');
+                renderWishCards([]);
+                return false;
+            }
+
+            initPromise = (async () => {
+                try {
+                    lastConnectionError = '';
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    // Bước 1: Đăng nhập trước (Ưu tiên Custom Token, sau đó Anonymous)
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    currentUser = auth.currentUser;
+                    if (!currentUser) {
+                        lastConnectionError = 'auth/no-user';
+                        setSyncStatus(false, 'Chưa xác thực người dùng');
+                        return false;
+                    }
+
+                    const wishesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
+
+                    // Bước 2: Lắng nghe cập nhật thời gian thực bằng onSnapshot (không khởi tạo dữ liệu mẫu)
+                    onSnapshot(
+                        wishesColRef,
+                        (snapshot) => {
+                            setSyncStatus(true, 'Đang đồng bộ trực tiếp');
+                            const wishesList = [];
+                            snapshot.forEach((docSnap) => {
+                                wishesList.push({
+                                    id: docSnap.id,
+                                    ...docSnap.data()
+                                });
+                            });
+                            renderWishCards(wishesList);
+                        },
+                        (error) => {
+                            console.error('Lỗi đồng bộ onSnapshot:', error);
+                            lastConnectionError = error.code || 'firestore-listener-error';
+                            setSyncStatus(false, `Gián đoạn đồng bộ (${error.code || 'lỗi'})`);
+                        }
+                    );
+                    return true;
+                } catch (error) {
+                    console.error('Lỗi khởi tạo Firebase:', error);
+                    lastConnectionError = error.code || error.message || 'init-error';
+                    setSyncStatus(false, `Lỗi kết nối (${error.code || 'kiểm tra Firebase'})`);
+                    return false;
+                } finally {
+                    initPromise = null;
+                }
+            })();
+
+            return initPromise;
+        }
+
+        initFirebaseWishWall();
+    </script>
+</body>
+</html>
