@@ -1128,25 +1128,48 @@
             if (!audioEl || !audioEl.src) return;
 
             audioEl.volume = 0.7;
-            audioEl.play().then(() => {
-                isMusicPlaying = true;
-                updateMusicButtonUI(true);
-            }).catch(() => {
-                isMusicPlaying = false;
-                updateMusicButtonUI(false);
 
-                // Nếu trình duyệt chặn tự phát khi chưa tương tác, phát ngay lần chạm/nhấp đầu tiên
-                const resumeOnFirstGesture = () => {
-                    if (!audioEl.paused) return;
-                    audioEl.play().then(() => {
-                        isMusicPlaying = true;
-                        updateMusicButtonUI(true);
-                    }).catch(() => {});
-                };
-                document.addEventListener('click', resumeOnFirstGesture, { once: true });
-                document.addEventListener('touchstart', resumeOnFirstGesture, { once: true });
-                document.addEventListener('keydown', resumeOnFirstGesture, { once: true });
-            });
+            const tryPlay = () => {
+                if (!audioEl.paused) {
+                    isMusicPlaying = true;
+                    updateMusicButtonUI(true);
+                    return Promise.resolve();
+                }
+                return audioEl.play().then(() => {
+                    isMusicPlaying = true;
+                    updateMusicButtonUI(true);
+                    cleanupGestureListeners();
+                }).catch(() => {
+                    isMusicPlaying = false;
+                    updateMusicButtonUI(false);
+                });
+            };
+
+            const resumeOnGesture = () => {
+                tryPlay();
+            };
+
+            const cleanupGestureListeners = () => {
+                document.removeEventListener('pointerdown', resumeOnGesture);
+                document.removeEventListener('click', resumeOnGesture);
+                document.removeEventListener('touchstart', resumeOnGesture);
+                document.removeEventListener('keydown', resumeOnGesture);
+                window.removeEventListener('scroll', resumeOnGesture);
+            };
+
+            // Thử phát ngay lập tức khi vào trang
+            tryPlay();
+
+            // Lắng nghe tương tác đầu tiên nếu trình duyệt chặn autoplay ban đầu
+            document.addEventListener('pointerdown', resumeOnGesture, { passive: true });
+            document.addEventListener('click', resumeOnGesture);
+            document.addEventListener('touchstart', resumeOnFirstGestureOrGesture(resumeOnGesture), { passive: true });
+            document.addEventListener('keydown', resumeOnGesture);
+            window.addEventListener('scroll', resumeOnGesture, { passive: true });
+        }
+
+        function resumeOnFirstGestureOrGesture(fn) {
+            return fn;
         }
 
         function playMusicBoxTone(freq, duration) {
@@ -1777,12 +1800,15 @@
             playMusicBoxTone(NOTES.A5, 0.22);
         };
 
+        // Kích hoạt nhạc sớm ngay khi DOM sẵn sàng
+        document.addEventListener('DOMContentLoaded', function () {
+            initAutoPlayMusic();
+        });
+
         window.onload = function () {
             initSnowflakes();
             animateSnow();
-            if (isReleasedNow()) {
-                initAutoPlayMusic();
-            }
+            initAutoPlayMusic();
         };
     </script>
 
