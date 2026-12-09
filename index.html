@@ -1890,6 +1890,7 @@
                 const todayKey = new Date().toISOString().slice(0, 10);
                 const isNewSession = !sessionStorage.getItem('xmas2026_visit_counted');
                 const isNewVisitor = !localStorage.getItem('xmas2026_unique_visitor');
+                const visitorName = (sessionStorage.getItem('xmas2026_visitor_name') || localStorage.getItem('xmas2026_visitor_name') || '').trim();
 
                 const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
                 const dailyRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics_daily', todayKey);
@@ -1917,6 +1918,16 @@
 
                 await setDoc(summaryRef, summaryUpdate, { merge: true });
                 await setDoc(dailyRef, dailyUpdate, { merge: true });
+
+                if (visitorName && isNewSession) {
+                    const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
+                    await addDoc(visitorLogsCol, {
+                        name: visitorName,
+                        date: todayKey,
+                        visitedAt: Date.now(),
+                        uid: currentUser.uid
+                    });
+                }
             } catch (err) {
                 console.warn('Không thể ghi nhận lượt truy cập:', err);
             }
