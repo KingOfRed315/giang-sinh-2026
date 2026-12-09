@@ -2120,8 +2120,9 @@
                 lastConfigSnapshotKey = snapshotKey;
             } else if (snapshotKey !== lastConfigSnapshotKey) {
                 lastConfigSnapshotKey = snapshotKey;
-                window.location.reload();
-                return;
+                if (typeof window.showToast === 'function') {
+                    window.showToast('✨', 'Cấu hình trang web vừa được cập nhật trực tiếp!');
+                }
             }
 
             if (typeof window.setAdminGateState === 'function') {
@@ -2169,6 +2170,10 @@
                     btn.addEventListener('click', () => window.selectOrnament(item.emoji));
                     ornContainer.appendChild(btn);
                 });
+                const currentSelectedBtn = ornContainer.querySelector(`[data-orn="${CSS.escape(window.selectedOrnament || '🔴')}"]`);
+                if (!currentSelectedBtn && typeof window.selectOrnament === 'function') {
+                    window.selectOrnament('🔴');
+                }
             }
 
             const themeContainer = document.getElementById('cardThemeGrid');
@@ -2177,9 +2182,11 @@
                 window.adminCustomCardThemes = cfg.customCardThemes;
                 themeContainer.querySelectorAll('.admin-custom-theme-btn').forEach(el => el.remove());
                 let cssRules = '';
+                const validThemeIds = new Set(['classic', 'navy', 'pine', 'frost', 'berry', 'royal']);
                 cfg.customCardThemes.forEach(t => {
                     if (!t || !t.id || !t.name) return;
                     const safeId = t.id.replace(/[^a-zA-Z0-9_-]/g, '');
+                    validThemeIds.add(safeId);
                     cssRules += `
                         .card-theme-${safeId} {
                             background: linear-gradient(135deg, ${t.bgStart || '#1e293b'} 0%, ${t.bgEnd || '#0f172a'} 100%);
@@ -2198,6 +2205,13 @@
                     themeContainer.appendChild(btn);
                 });
                 if (dynamicStyleEl) dynamicStyleEl.textContent = cssRules;
+                const activeThemeId = document.getElementById('cardPreviewBox')?.className
+                    .split(/\s+/)
+                    .find(cls => cls.startsWith('card-theme-'))
+                    ?.replace('card-theme-', '');
+                if (activeThemeId && !validThemeIds.has(activeThemeId) && typeof window.setCardTheme === 'function') {
+                    window.setCardTheme('classic');
+                }
             }
         }
 
