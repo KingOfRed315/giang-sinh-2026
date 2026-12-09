@@ -26,7 +26,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         body {
@@ -131,6 +131,19 @@
                     <div class="text-xs text-slate-300 uppercase tracking-wider">Tổng Điều Ước Đã Gửi</div>
                     <div id="statTotalWishes" class="font-serif text-3xl sm:text-4xl font-bold text-rose-300 mt-2">0</div>
                     <div class="text-[11px] text-slate-400 mt-1">Đồng bộ trên Bức tường điều ước</div>
+                </div>
+            </div>
+
+            <!-- Danh sách tên người đã truy cập -->
+            <div class="glass-panel rounded-2xl p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold text-xmasLightGold">Danh sách tên khách đã truy cập (Gần nhất)</h3>
+                    <button type="button" onclick="openConfirmModal('clearVisitorLogs')" class="text-xs px-3 py-1 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-400/30 text-red-200 transition">
+                        Xóa danh sách tên
+                    </button>
+                </div>
+                <div id="visitorLogsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1">
+                    <p class="col-span-full text-xs text-slate-400 py-3 text-center">Chưa có tên khách truy cập nào.</p>
                 </div>
             </div>
 
@@ -450,6 +463,20 @@
                         showAdminToast('⚠️', 'Không thể đặt lại bộ đếm: ' + (err.code || err.message));
                     }
                 };
+            } else if (type === 'clearVisitorLogs') {
+                titleEl.textContent = 'Xóa danh sách tên người truy cập?';
+                msgEl.textContent = 'Toàn bộ tên khách đã ghi nhận trước đây sẽ bị xóa khỏi danh sách.';
+                pendingConfirmCallback = async () => {
+                    try {
+                        const visitsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
+                        const snap = await getDocs(visitsCol);
+                        await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+                        showAdminToast('🗑️', 'Đã xóa danh sách tên người truy cập!');
+                    } catch (err) {
+                        console.warn('Clear visitor logs error:', err);
+                        showAdminToast('⚠️', 'Không thể xóa danh sách tên: ' + (err.code || err.message));
+                    }
+                };
             } else if (type === 'deleteWish' && payload) {
                 titleEl.textContent = 'Xóa điều ước này?';
                 msgEl.textContent = `Xóa điều ước của "${payload.author || 'ẩn danh'}" khỏi Bức tường điều ước?`;
@@ -758,6 +785,27 @@
                     document.getElementById('statTotalViews').textContent = Number(data.totalPageViews || 0).toLocaleString('vi-VN');
                     document.getElementById('statUniqueVisitors').textContent = Number(data.uniqueVisitors || 0).toLocaleString('vi-VN');
                     document.getElementById('statTotalSessions').textContent = Number(data.totalSessions || 0).toLocaleString('vi-VN');
+                }, handleListenerError));
+
+                const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
+                unsubscribers.push(onSnapshot(visitorLogsCol, (snap) => {
+                    const logs = [];
+                    snap.forEach(d => logs.push({ id: d.id, ...d.data() }));
+                    logs.sort((a, b) => (b.visitedAt || 0) - (a.visitedAt || 0));
+                    const container = document.getElementById('visitorLogsList');
+                    if (logs.length === 0) {
+                        container.innerHTML = '<p class="col-span-full text-xs text-slate-400 py-3 text-center">Chưa có tên khách truy cập nào.</p>';
+                        return;
+                    }
+                    container.innerHTML = logs.slice(0, 30).map(item => {
+                        const timeText = item.visitedAt ? new Date(item.visitedAt).toLocaleString('vi-VN') : 'Vừa xong';
+                        return `
+                            <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-black/30 border border-white/10 text-xs">
+                                <span class="font-semibold text-xmasLightGold truncate">👤 ${escapeHtml(item.name || 'Khách')}</span>
+                                <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(timeText)}</span>
+                            </div>
+                        `;
+                    }).join('');
                 }, handleListenerError));
 
                 const dailyCol = collection(db, 'artifacts', appId, 'public', 'data', 'analytics_daily');
