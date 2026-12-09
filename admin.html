@@ -134,22 +134,14 @@
                 </div>
             </div>
 
-            <!-- Danh sách tên người đã truy cập -->
+            <!-- Bảng thống kê theo ngày & tên khách truy cập gộp chung -->
             <div class="glass-panel rounded-2xl p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-sm font-semibold text-xmasLightGold">Danh sách tên khách đã truy cập (Gần nhất)</h3>
+                    <h3 class="text-sm font-semibold text-xmasLightGold">Chi tiết lượt truy cập theo ngày & tên khách (Gần nhất)</h3>
                     <button type="button" onclick="openConfirmModal('clearVisitorLogs')" class="text-xs px-3 py-1 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-400/30 text-red-200 transition">
                         Xóa danh sách tên
                     </button>
                 </div>
-                <div id="visitorLogsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1">
-                    <p class="col-span-full text-xs text-slate-400 py-3 text-center">Chưa có tên khách truy cập nào.</p>
-                </div>
-            </div>
-
-            <!-- Bảng thống kê theo ngày -->
-            <div class="glass-panel rounded-2xl p-5">
-                <h3 class="text-sm font-semibold text-xmasLightGold mb-3">Chi tiết lượt truy cập theo ngày (Gần nhất)</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
@@ -158,11 +150,12 @@
                                 <th class="py-2.5 px-3">Lượt xem trang</th>
                                 <th class="py-2.5 px-3">Phiên truy cập</th>
                                 <th class="py-2.5 px-3">Khách mới</th>
+                                <th class="py-2.5 px-3">Tên khách truy cập</th>
                             </tr>
                         </thead>
                         <tbody id="dailyAnalyticsBody" class="divide-y divide-white/5 text-slate-200">
                             <tr>
-                                <td colspan="4" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td>
+                                <td colspan="5" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -393,6 +386,8 @@
             customCardThemes: []
         };
         let allWishes = [];
+        let visitorLogsCache = [];
+        let dailyRowsCache = [];
         let pendingConfirmCallback = null;
         let unsubscribers = [];
 
@@ -413,6 +408,43 @@
             const div = document.createElement('div');
             div.textContent = str;
             return div.innerHTML;
+        }
+
+        function renderMergedDailyAnalytics() {
+            const tbody = document.getElementById('dailyAnalyticsBody');
+            if (!tbody) return;
+
+            if (dailyRowsCache.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td></tr>';
+                return;
+            }
+
+            // Nhóm tên khách theo ngày (YYYY-MM-DD) để hiển thị ngay trên từng dòng ngày tương ứng
+            const namesByDate = new Map();
+            visitorLogsCache.forEach((item) => {
+                if (!item || !item.name) return;
+                const d = item.visitedAt ? new Date(item.visitedAt) : null;
+                const dateKey = d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
+                if (!dateKey) return;
+                if (!namesByDate.has(dateKey)) {
+                    namesByDate.set(dateKey, []);
+                }
+                namesByDate.get(dateKey).push(item.name);
+            });
+
+            tbody.innerHTML = dailyRowsCache.slice(0, 14).map((r) => {
+                const dayNames = namesByDate.get(r.date) || [];
+                const nameText = dayNames.length > 0 ? dayNames.join(', ') : 'Chưa ghi nhận tên';
+                return `
+                    <tr class="hover:bg-white/5">
+                        <td class="py-2.5 px-3 font-medium text-xmasLightGold whitespace-nowrap">${escapeHtml(r.date)}</td>
+                        <td class="py-2.5 px-3">${Number(r.pageViews || 0).toLocaleString('vi-VN')}</td>
+                        <td class="py-2.5 px-3">${Number(r.sessions || 0).toLocaleString('vi-VN')}</td>
+                        <td class="py-2.5 px-3">${Number(r.uniqueVisitors || 0).toLocaleString('vi-VN')}</td>
+                        <td class="py-2.5 px-3 text-slate-200">${escapeHtml(nameText)}</td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function setConnectionUi(state, message, detail = '') {
@@ -792,20 +824,8 @@
                     const logs = [];
                     snap.forEach(d => logs.push({ id: d.id, ...d.data() }));
                     logs.sort((a, b) => (b.visitedAt || 0) - (a.visitedAt || 0));
-                    const container = document.getElementById('visitorLogsList');
-                    if (logs.length === 0) {
-                        container.innerHTML = '<p class="col-span-full text-xs text-slate-400 py-3 text-center">Chưa có tên khách truy cập nào.</p>';
-                        return;
-                    }
-                    container.innerHTML = logs.slice(0, 30).map(item => {
-                        const timeText = item.visitedAt ? new Date(item.visitedAt).toLocaleString('vi-VN') : 'Vừa xong';
-                        return `
-                            <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-black/30 border border-white/10 text-xs">
-                                <span class="font-semibold text-xmasLightGold truncate">👤 ${escapeHtml(item.name || 'Khách')}</span>
-                                <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(timeText)}</span>
-                            </div>
-                        `;
-                    }).join('');
+                    visitorLogsCache = logs;
+                    renderMergedDailyAnalytics();
                 }, handleListenerError));
 
                 const dailyCol = collection(db, 'artifacts', appId, 'public', 'data', 'analytics_daily');
@@ -813,19 +833,8 @@
                     const rows = [];
                     snap.forEach(d => rows.push(d.data()));
                     rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                    const tbody = document.getElementById('dailyAnalyticsBody');
-                    if (rows.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td></tr>';
-                        return;
-                    }
-                    tbody.innerHTML = rows.slice(0, 14).map(r => `
-                        <tr class="hover:bg-white/5">
-                            <td class="py-2.5 px-3 font-medium text-xmasLightGold">${escapeHtml(r.date)}</td>
-                            <td class="py-2.5 px-3">${Number(r.pageViews || 0).toLocaleString('vi-VN')}</td>
-                            <td class="py-2.5 px-3">${Number(r.sessions || 0).toLocaleString('vi-VN')}</td>
-                            <td class="py-2.5 px-3">${Number(r.uniqueVisitors || 0).toLocaleString('vi-VN')}</td>
-                        </tr>
-                    `).join('');
+                    dailyRowsCache = rows;
+                    renderMergedDailyAnalytics();
                 }, handleListenerError));
 
                 const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
