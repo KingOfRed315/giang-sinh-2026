@@ -226,8 +226,8 @@
                     </label>
                     <label class="flex items-center justify-between p-3.5 rounded-xl bg-xmasRed/35 border border-xmasGold/50 cursor-pointer">
                         <div>
-                            <span class="text-sm font-bold text-xmasGold block">🚪 Mở cửa trang web ngay lập tức</span>
-                            <span class="text-[11px] text-slate-300">Bật = Mở cửa trang web cho mọi khách • Tắt = Đóng cửa / khóa màn hình chờ</span>
+                            <span id="siteDoorLabelTitle" class="text-sm font-bold text-xmasGold block">🚪 Mở cửa trang web ngay lập tức</span>
+                            <span id="siteDoorLabelDesc" class="text-[11px] text-slate-300">Bật = Mở cửa trang web cho mọi khách • Tắt = Đóng cửa / khóa màn hình chờ</span>
                         </div>
                         <input type="checkbox" id="siteDoorOpenCheckbox" class="w-5 h-5 accent-amber-400">
                     </label>
@@ -686,6 +686,27 @@
             await setDoc(ref, siteConfig, { merge: true });
         }
 
+        function syncDoorSwitchUi(isOpen) {
+            const checkbox = document.getElementById('siteDoorOpenCheckbox');
+            const titleEl = document.getElementById('siteDoorLabelTitle');
+            const descEl = document.getElementById('siteDoorLabelDesc');
+            if (checkbox) checkbox.checked = Boolean(isOpen);
+            if (titleEl) {
+                titleEl.textContent = isOpen
+                    ? '🔓 Trạng thái: Đang mở cửa trang web'
+                    : '🔒 Trạng thái: Đang đóng cửa trang web';
+            }
+            if (descEl) {
+                descEl.textContent = isOpen
+                    ? 'Bật = Đang mở cửa cho mọi người • Tắt = Đóng cửa ngay lập tức'
+                    : 'Tắt = Đang khóa bằng màn hình chờ • Bật = Mở cửa trang web ngay lập tức';
+            }
+        }
+
+        document.getElementById('siteDoorOpenCheckbox').addEventListener('change', (e) => {
+            syncDoorSwitchUi(e.target.checked);
+        });
+
         window.saveSiteFeatures = async function () {
             try {
                 const features = {};
@@ -866,11 +887,10 @@
                         });
                         const doorCheckbox = document.getElementById('siteDoorOpenCheckbox');
                         if (doorCheckbox) {
-                            if (typeof siteConfig.forceClose === 'boolean' || typeof siteConfig.forceOpen === 'boolean') {
-                                doorCheckbox.checked = siteConfig.forceClose === true ? false : siteConfig.forceOpen === true;
-                            } else {
-                                doorCheckbox.checked = false;
-                            }
+                            const isOpen = (typeof siteConfig.forceClose === 'boolean' || typeof siteConfig.forceOpen === 'boolean')
+                                ? (siteConfig.forceClose === true ? false : siteConfig.forceOpen === true)
+                                : false;
+                            syncDoorSwitchUi(isOpen);
                         }
                         renderCustomOrnaments();
                         renderCustomCardThemes();
@@ -894,6 +914,7 @@
 
         renderCustomOrnaments();
         renderCustomCardThemes();
+        syncDoorSwitchUi(false);
         initAdmin();
     </script>
 </body>
