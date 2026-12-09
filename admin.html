@@ -26,7 +26,7 @@
                     }
                 }
             }
-        };
+        }
     </script>
     <style>
         body {
@@ -63,6 +63,9 @@
                     Đăng Nhập Bảng Điều Khiển
                 </button>
             </form>
+            <p class="text-[11px] text-slate-400">
+                Mật khẩu mặc định ban đầu: <code class="text-xmasGold">admin2026</code>
+            </p>
         </div>
     </div>
 
@@ -131,14 +134,38 @@
                 </div>
             </div>
 
-            <!-- Bảng thống kê theo ngày & tên khách truy cập gộp chung -->
+            <!-- Danh sách tên và thời gian người truy cập trang web -->
             <div class="glass-panel rounded-2xl p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-sm font-semibold text-xmasLightGold">Chi tiết lượt truy cập theo ngày & tên khách (Gần nhất)</h3>
-                    <button type="button" onclick="openConfirmModal('clearVisitorLogs')" class="text-xs px-3 py-1 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-400/30 text-red-200 transition">
-                        Xóa danh sách tên
-                    </button>
+                    <h3 class="text-sm font-semibold text-xmasLightGold flex items-center gap-2">
+                        <span>🙋</span>
+                        <span>Danh Sách Tên & Thời Gian Người Truy Cập Trang Web</span>
+                    </h3>
+                    <span id="visitorLogsCountBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-xmasRed/50 border border-xmasGold/30 text-xmasLightGold">
+                        0 lượt đã ghi tên
+                    </span>
                 </div>
+                <div class="overflow-x-auto max-h-72 overflow-y-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="sticky top-0 bg-xmasDeepBlue/95">
+                            <tr class="border-b border-white/10 text-xmasGold">
+                                <th class="py-2.5 px-3">Tên người truy cập</th>
+                                <th class="py-2.5 px-3">Thời gian truy cập</th>
+                                <th class="py-2.5 px-3">Ngày</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visitorLogsBody" class="divide-y divide-white/5 text-slate-200">
+                            <tr>
+                                <td colspan="3" class="py-4 px-3 text-center text-slate-400">Chưa có khách nào nhập tên khi truy cập trang web.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bảng thống kê theo ngày -->
+            <div class="glass-panel rounded-2xl p-5">
+                <h3 class="text-sm font-semibold text-xmasLightGold mb-3">Chi tiết lượt truy cập theo ngày (Gần nhất)</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
@@ -147,12 +174,11 @@
                                 <th class="py-2.5 px-3">Lượt xem trang</th>
                                 <th class="py-2.5 px-3">Phiên truy cập</th>
                                 <th class="py-2.5 px-3">Khách mới</th>
-                                <th class="py-2.5 px-3">Tên khách truy cập</th>
                             </tr>
                         </thead>
                         <tbody id="dailyAnalyticsBody" class="divide-y divide-white/5 text-slate-200">
                             <tr>
-                                <td colspan="5" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td>
+                                <td colspan="4" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -383,8 +409,6 @@
             customCardThemes: []
         };
         let allWishes = [];
-        let visitorLogsCache = [];
-        let dailyRowsCache = [];
         let pendingConfirmCallback = null;
         let unsubscribers = [];
 
@@ -407,28 +431,340 @@
             return div.innerHTML;
         }
 
-        function renderMergedDailyAnalytics() {
-            const tbody = document.getElementById('dailyAnalyticsBody');
-            if (!tbody) return;
+        function formatVisitTime(timestamp) {
+            if (!timestamp) return 'Không rõ';
+            const d = new Date(Number(timestamp));
+            if (Number.isNaN(d.getTime())) return 'Không rõ';
+            return d.toLocaleString('vi-VN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
 
-            if (dailyRowsCache.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td></tr>';
+        function setConnectionUi(state, message, detail = '') {
+            const dot = document.getElementById('fbStatusDot');
+            const label = document.getElementById('fbStatusLabel');
+            const detailEl = document.getElementById('fbErrorDetail');
+            const retryBtn = document.getElementById('retryConnectBtn');
+            if (!dot || !label) return;
+            label.textContent = message;
+            if (detailEl) {
+                detailEl.textContent = detail ? `(${detail})` : '';
+            }
+            if (state === 'ok') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (retryBtn) retryBtn.classList.add('hidden');
+            } else if (state === 'loading') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                if (retryBtn) retryBtn.classList.add('hidden');
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                if (retryBtn) retryBtn.classList.remove('hidden');
+            }
+        }
+
+        window.openConfirmModal = function (type, payload) {
+            const modal = document.getElementById('confirmActionModal');
+            const titleEl = document.getElementById('confirmModalTitle');
+            const msgEl = document.getElementById('confirmModalMessage');
+
+            if (type === 'resetAnalytics') {
+                titleEl.textContent = 'Đặt lại bộ đếm truy cập?';
+                msgEl.textContent = 'Toàn bộ số liệu tổng lượt xem, phiên, khách duy nhất và nhật ký tên truy cập sẽ được đặt lại.';
+                pendingConfirmCallback = async () => {
+                    try {
+                        const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
+                        const dailyCol = collection(db, 'artifacts', appId, 'public', 'data', 'analytics_daily');
+                        const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
+                        const [dailySnap, logsSnap] = await Promise.all([getDocs(dailyCol), getDocs(visitorLogsCol)]);
+                        await Promise.all([
+                            ...dailySnap.docs.map(d => deleteDoc(d.ref)),
+                            ...logsSnap.docs.map(d => deleteDoc(d.ref))
+                        ]);
+                        await setDoc(summaryRef, {
+                            totalPageViews: 0,
+                            uniqueVisitors: 0,
+                            totalSessions: 0,
+                            resetAt: Date.now()
+                        });
+                        showAdminToast('🔄', 'Đã đặt lại toàn bộ bộ đếm và nhật ký truy cập!');
+                    } catch (err) {
+                        console.warn('Reset analytics error:', err);
+                        showAdminToast('⚠️', 'Không thể đặt lại bộ đếm: ' + (err.code || err.message));
+                    }
+                };
+            } else if (type === 'deleteWish' && payload) {
+                titleEl.textContent = 'Xóa điều ước này?';
+                msgEl.textContent = `Xóa điều ước của "${payload.author || 'ẩn danh'}" khỏi Bức tường điều ước?`;
+                pendingConfirmCallback = async () => {
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'wishes', payload.id));
+                        showAdminToast('🗑️', 'Đã xóa điều ước!');
+                    } catch (err) {
+                        console.warn('Delete wish error:', err);
+                        showAdminToast('⚠️', 'Không thể xóa điều ước: ' + (err.code || err.message));
+                    }
+                };
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeConfirmModal = function () {
+            const modal = document.getElementById('confirmActionModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmCallback = null;
+        };
+
+        document.getElementById('confirmModalProceedBtn').addEventListener('click', async () => {
+            const cb = pendingConfirmCallback;
+            window.closeConfirmModal();
+            if (typeof cb === 'function') {
+                await cb();
+            }
+        });
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const entered = input.value.trim();
+            const expected = siteConfig.adminPassword || 'admin2026';
+            if (entered === expected) {
+                sessionStorage.setItem('xmas2026_admin_auth', '1');
+                document.getElementById('adminLoginGate').classList.add('hidden');
+                document.getElementById('adminDashboardContent').classList.remove('hidden');
+                input.value = '';
+                showAdminToast('🔓', 'Đăng nhập thành công!');
+            } else {
+                showAdminToast('⚠️', 'Mật khẩu không chính xác!');
+            }
+        });
+
+        window.logoutAdmin = function () {
+            sessionStorage.removeItem('xmas2026_admin_auth');
+            document.getElementById('adminDashboardContent').classList.add('hidden');
+            document.getElementById('adminLoginGate').classList.remove('hidden');
+        };
+
+        if (sessionStorage.getItem('xmas2026_admin_auth') === '1') {
+            document.getElementById('adminLoginGate').classList.add('hidden');
+            document.getElementById('adminDashboardContent').classList.remove('hidden');
+        }
+
+        function renderCustomOrnaments() {
+            const list = document.getElementById('customOrnamentsList');
+            list.innerHTML = '';
+            const items = siteConfig.customOrnaments || [];
+            if (items.length === 0) {
+                list.innerHTML = '<span class="text-xs text-slate-400">Chưa có phụ kiện thêm mới nào.</span>';
+                return;
+            }
+            items.forEach((item, index) => {
+                const badge = document.createElement('div');
+                badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/35 border border-xmasGold/30 text-xs';
+                badge.innerHTML = `
+                    <span class="text-base">${escapeHtml(item.emoji)}</span>
+                    <span>${escapeHtml(item.label)}</span>
+                    <button type="button" class="text-red-400 hover:text-red-300 font-bold ml-1" title="Xóa">✕</button>
+                `;
+                badge.querySelector('button').addEventListener('click', async () => {
+                    try {
+                        const updated = items.filter((_, i) => i !== index);
+                        await updateSiteConfig({ customOrnaments: updated });
+                        showAdminToast('🗑️', 'Đã xóa phụ kiện!');
+                    } catch (err) {
+                        showAdminToast('⚠️', 'Lỗi khi xóa phụ kiện: ' + (err.code || err.message));
+                    }
+                });
+                list.appendChild(badge);
+            });
+        }
+
+        function renderCustomCardThemes() {
+            const list = document.getElementById('customCardThemesList');
+            list.innerHTML = '';
+            const themes = siteConfig.customCardThemes || [];
+            if (themes.length === 0) {
+                list.innerHTML = '<span class="text-xs text-slate-400">Chưa có mẫu thiệp thêm mới nào.</span>';
+                return;
+            }
+            themes.forEach((t, index) => {
+                const card = document.createElement('div');
+                card.className = 'flex items-center justify-between p-3 rounded-xl border text-xs';
+                card.style.background = `linear-gradient(135deg, ${t.bgStart}, ${t.bgEnd})`;
+                card.style.borderColor = t.borderColor || '#F3C65F';
+                card.innerHTML = `
+                    <span class="font-bold text-white">${escapeHtml(t.name)}</span>
+                    <button type="button" class="px-2.5 py-1 rounded-lg bg-black/50 hover:bg-red-700 text-white text-[11px]">Xóa</button>
+                `;
+                card.querySelector('button').addEventListener('click', async () => {
+                    try {
+                        const updated = themes.filter((_, i) => i !== index);
+                        await updateSiteConfig({ customCardThemes: updated });
+                        showAdminToast('🗑️', 'Đã xóa mẫu thiệp!');
+                    } catch (err) {
+                        showAdminToast('⚠️', 'Lỗi khi xóa mẫu thiệp: ' + (err.code || err.message));
+                    }
+                });
+                list.appendChild(card);
+            });
+        }
+
+        function renderAdminWishes() {
+            const container = document.getElementById('adminWishesList');
+            const keyword = (document.getElementById('searchWishesInput').value || '').toLowerCase().trim();
+            container.innerHTML = '';
+
+            const filtered = allWishes
+                .filter(w => !keyword || (w.author || '').toLowerCase().includes(keyword) || (w.content || '').toLowerCase().includes(keyword))
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p class="col-span-full text-center text-xs text-slate-400 py-6">Không tìm thấy điều ước nào.</p>';
                 return;
             }
 
-            // Nhóm tên khách theo ngày (YYYY-MM-DD) để hiển thị ngay trên từng dòng ngày tương ứng
-            const namesByDate = new Map();
-            visitorLogsCache.forEach((item) => {
-                if (!item || !item.name) return;
-                const d = item.visitedAt ? new Date(item.visitedAt) : null;
-                const dateKey = item.date || (d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '');
-                if (!dateKey) return;
-                if (!namesByDate.has(dateKey)) {
-                    namesByDate.set(dateKey, []);
+            filtered.forEach(w => {
+                const el = document.createElement('div');
+                el.className = 'p-4 rounded-xl bg-black/30 border border-white/10 flex flex-col justify-between gap-3';
+                el.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-xmasGold">${escapeHtml(w.tag || '🎄')} ${escapeHtml(w.author)}</span>
+                            <span class="text-[11px] text-rose-300">❤️ ${Number(w.likes) || 0}</span>
+                        </div>
+                        <p class="text-xs text-slate-200 leading-relaxed">"${escapeHtml(w.content)}"</p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                        <button type="button" class="edit-btn px-3 py-1 rounded-lg bg-sky-900/70 hover:bg-sky-800 text-sky-100 text-[11px] font-semibold">Sửa</button>
+                        <button type="button" class="del-btn px-3 py-1 rounded-lg bg-red-950/80 hover:bg-red-800 text-red-200 text-[11px] font-semibold">Xóa</button>
+                    </div>
+                `;
+                el.querySelector('.edit-btn').addEventListener('click', () => openEditWishModal(w));
+                el.querySelector('.del-btn').addEventListener('click', () => window.openConfirmModal('deleteWish', w));
+                container.appendChild(el);
+            });
+        }
+
+        document.getElementById('searchWishesInput').addEventListener('input', renderAdminWishes);
+
+        function openEditWishModal(wish) {
+            document.getElementById('editWishId').value = wish.id;
+            document.getElementById('editWishAuthor').value = wish.author || '';
+            document.getElementById('editWishContent').value = wish.content || '';
+            const modal = document.getElementById('editWishModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeEditWishModal = function () {
+            const modal = document.getElementById('editWishModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.saveEditedWish = async function () {
+            const id = document.getElementById('editWishId').value;
+            const author = document.getElementById('editWishAuthor').value.trim();
+            const content = document.getElementById('editWishContent').value.trim();
+            if (!id || !author || !content) return;
+
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'wishes', id), {
+                    author,
+                    content
+                });
+                closeEditWishModal();
+                showAdminToast('✅', 'Đã cập nhật điều ước!');
+            } catch (err) {
+                showAdminToast('⚠️', 'Lỗi khi cập nhật điều ước: ' + (err.code || err.message));
+            }
+        };
+
+        async function updateSiteConfig(partial) {
+            siteConfig = { ...siteConfig, ...partial };
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
+            await setDoc(ref, siteConfig, { merge: true });
+        }
+
+        window.saveSiteFeatures = async function () {
+            try {
+                const features = {};
+                document.querySelectorAll('.feature-checkbox').forEach(cb => {
+                    features[cb.dataset.feature] = cb.checked;
+                });
+                const forceOpen = document.getElementById('forceOpenCheckbox').checked;
+                const forceClose = document.getElementById('forceCloseCheckbox').checked;
+                if (forceOpen && forceClose) {
+                    showAdminToast('⚠️', 'Không thể bật đồng thời cả Mở cửa và Đóng cửa trang web!');
+                    return;
                 }
-                const list = namesByDate.get(dateKey);
-                if (!list.includes(item.name)) {
-                    list.push(item.name);
+                await updateSiteConfig({ features, forceOpen, forceClose });
+                showAdminToast('✅', forceClose ? 'Đã đóng cửa trang web!' : 'Đã lưu và đồng bộ cấu hình chức năng!');
+            } catch (err) {
+                showAdminToast('⚠️', 'Lỗi lưu cấu hình: ' + (err.code || err.message));
+            }
+        };
+
+        document.getElementById('addOrnamentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const emoji = document.getElementById('newOrnEmoji').value.trim();
+            const label = document.getElementById('newOrnLabel').value.trim();
+            if (!emoji || !label) return;
+            try {
+                const updated = [...(siteConfig.customOrnaments || []), { emoji, label }];
+                await updateSiteConfig({ customOrnaments: updated });
+                e.target.reset();
+                showAdminToast('🎄', 'Đã thêm phụ kiện mới lên cây thông!');
+            } catch (err) {
+                showAdminToast('⚠️', 'Lỗi thêm phụ kiện: ' + (err.code || err.message));
+            }
+        });
+
+        document.getElementById('addCardThemeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('newThemeName').value.trim();
+            const bgStart = document.getElementById('newThemeBgStart').value;
+            const bgEnd = document.getElementById('newThemeBgEnd').value;
+            const borderColor = document.getElementById('newThemeBorder').value;
+            if (!name) return;
+            try {
+                const id = 'custom_' + Date.now();
+                const updated = [
+                    ...(siteConfig.customCardThemes || []),
+                    { id, name, bgStart, bgEnd, borderColor, textColor: '#FFF2CC' }
+                ];
+                await updateSiteConfig({ customCardThemes: updated });
+                e.target.reset();
+                showAdminToast('🎨', 'Đã thêm mẫu thiệp mới!');
+            } catch (err) {
+                showAdminToast('⚠️', 'Lỗi thêm mẫu thiệp: ' + (err.code || err.message));
+            }
+        });
+
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPwd = document.getElementById('newAdminPasswordInput').value.trim();
+            if (newPwd.length < 4) return;
+            try {
+                await updateSiteConfig({ adminPassword: newPwd });
+                e.target.reset();
+                showAdminToast('🔑', 'Đã cập nhật mật khẩu Admin mới!');
+            } catch (err) {
+                showAdminToast('⚠️', 'Lỗi đổi mật khẩu: ' + (err.code || err.message));
+            }
+        });
+
+        function clearSubscribers() {
+            unsubscribers.forEach(fn => {
+                if (typeof fn === 'function') {
+                    try { fn(); } catch (_) {}
                 }
             });
             unsubscribers = [];
@@ -476,8 +812,29 @@
                     const logs = [];
                     snap.forEach(d => logs.push({ id: d.id, ...d.data() }));
                     logs.sort((a, b) => (b.visitedAt || 0) - (a.visitedAt || 0));
-                    visitorLogsCache = logs;
-                    renderMergedDailyAnalytics();
+
+                    const countBadge = document.getElementById('visitorLogsCountBadge');
+                    if (countBadge) {
+                        countBadge.textContent = `${logs.length.toLocaleString('vi-VN')} lượt đã ghi tên`;
+                    }
+
+                    const tbody = document.getElementById('visitorLogsBody');
+                    if (!tbody) return;
+                    if (logs.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="3" class="py-4 px-3 text-center text-slate-400">Chưa có khách nào nhập tên khi truy cập trang web.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = logs.slice(0, 50).map(item => {
+                        const timeText = formatVisitTime(item.visitedAt);
+                        const dateText = item.date || (item.visitedAt ? new Date(Number(item.visitedAt)).toISOString().slice(0, 10) : '—');
+                        return `
+                            <tr class="hover:bg-white/5">
+                                <td class="py-2.5 px-3 font-semibold text-xmasGold">${escapeHtml(item.name || 'Khách ẩn danh')}</td>
+                                <td class="py-2.5 px-3 text-slate-100">${escapeHtml(timeText)}</td>
+                                <td class="py-2.5 px-3 text-slate-300">${escapeHtml(dateText)}</td>
+                            </tr>
+                        `;
+                    }).join('');
                 }, handleListenerError));
 
                 const dailyCol = collection(db, 'artifacts', appId, 'public', 'data', 'analytics_daily');
@@ -485,8 +842,19 @@
                     const rows = [];
                     snap.forEach(d => rows.push(d.data()));
                     rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                    dailyRowsCache = rows;
-                    renderMergedDailyAnalytics();
+                    const tbody = document.getElementById('dailyAnalyticsBody');
+                    if (rows.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = rows.slice(0, 14).map(r => `
+                        <tr class="hover:bg-white/5">
+                            <td class="py-2.5 px-3 font-medium text-xmasLightGold">${escapeHtml(r.date)}</td>
+                            <td class="py-2.5 px-3">${Number(r.pageViews || 0).toLocaleString('vi-VN')}</td>
+                            <td class="py-2.5 px-3">${Number(r.sessions || 0).toLocaleString('vi-VN')}</td>
+                            <td class="py-2.5 px-3">${Number(r.uniqueVisitors || 0).toLocaleString('vi-VN')}</td>
+                        </tr>
+                    `).join('');
                 }, handleListenerError));
 
                 const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
