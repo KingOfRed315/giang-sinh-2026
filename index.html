@@ -173,6 +173,42 @@
 </head>
 <body class="min-h-screen relative selection:bg-xmasGold selection:text-xmasNavy">
 
+    <!-- Modal Yêu Cầu Nhập Tên Người Truy Cập -->
+    <div id="visitorNameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-xmasNavy/90 backdrop-blur-md">
+        <div class="glass-navy max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold space-y-5">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-xmasRed/50 border border-xmasGold flex items-center justify-center text-3xl animate-float">
+                🎅✨
+            </div>
+            <div class="space-y-1.5">
+                <span class="text-[11px] uppercase tracking-[0.2em] text-xmasGold font-semibold">Chào Mừng Đến Mùa Lễ Hội</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-xmasLightGold">
+                    Bạn Tên Là Gì Nhỉ?
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Hãy nhập tên hoặc biệt danh của bạn để Giáng Sinh 2026 gửi lời chào ấm áp và lưu dấu chân kỷ niệm nhé!
+                </p>
+            </div>
+            <form id="visitorNameForm" class="space-y-4 text-left">
+                <div>
+                    <label for="visitorNameInput" class="block text-xs font-semibold text-xmasGold mb-1.5">
+                        Tên của bạn <span class="text-rose-300">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="visitorNameInput"
+                        required
+                        maxlength="35"
+                        placeholder="Ví dụ: Lan Anh, Minh Khôi, Gia đình nhỏ..."
+                        class="w-full px-4 py-3 rounded-xl bg-black/40 border border-xmasGold/40 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold"
+                    >
+                </div>
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition transform active:scale-95">
+                    Bước Vào Không Gian Giáng Sinh 🎄
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Màn Hình Khóa Chờ Release / Đóng Cửa -->
     <div id="releaseGateOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 overflow-y-auto">
         <div class="glass-navy max-w-2xl w-full rounded-3xl p-6 sm:p-10 text-center relative shadow-2xl border-2 border-xmasGold space-y-6 my-auto">
@@ -227,7 +263,7 @@
 
     <canvas id="snowCanvas"></canvas>
 
-    <!-- Header (đã bỏ nút Admin) -->
+    <!-- Header -->
     <header class="sticky top-0 z-30 glass-navy border-b border-xmasGold/25">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <a href="#" class="flex items-center gap-2.5 group">
@@ -249,6 +285,15 @@
             </nav>
 
             <div class="flex flex-wrap items-center gap-2">
+                <!-- Hiển thị tên người truy cập & nút đổi tên -->
+                <div id="visitorGreetingPill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-xmasDeepBlue/90 border border-xmasGold/40 text-xs text-xmasLightGold">
+                    <span>👋</span>
+                    <span>Chào <strong id="visitorDisplayName" class="text-xmasGold font-semibold">Bạn</strong></span>
+                    <button type="button" onclick="openVisitorNameModal()" class="ml-1 text-[10px] underline text-slate-300 hover:text-xmasGold transition" title="Đổi tên hiển thị">
+                        Đổi tên
+                    </button>
+                </div>
+
                 <button id="musicToggleBtn" type="button" onclick="toggleMusic()" class="flex items-center gap-2 bg-gradient-to-r from-xmasRed to-red-700 hover:from-red-700 hover:to-xmasRed text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg border border-xmasGold/60 transition transform active:scale-95">
                     <i data-lucide="volume-2" id="musicIcon" class="w-4 h-4 text-xmasGold"></i>
                     <span id="musicText">Tắt Nhạc</span>
@@ -272,7 +317,7 @@
                 <h1 class="font-script text-5xl sm:text-7xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-r from-xmasLightGold via-xmasGold to-amber-300 drop-shadow-[0_4px_16px_rgba(243,198,95,0.35)] py-2">
                     Giáng Sinh An Lành 2026
                 </h1>
-                <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-200/90 font-light leading-relaxed px-2">
+                <p id="heroPersonalGreeting" class="max-w-2xl mx-auto text-sm sm:text-base text-slate-200/90 font-light leading-relaxed px-2">
                     Dưới bầu trời đêm lung linh ánh sao và tuyết trắng, chúc bạn cùng những người thân yêu một mùa Giáng Sinh 2026 ngập tràn bình an, tiếng cười và thật nhiều kỷ niệm ngọt ngào.
                 </p>
             </div>
@@ -916,33 +961,108 @@
         </div>
     </div>
 
-    <!-- Modal Nhập Tên Khách Truy Cập -->
-    <div id="visitorNameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="glass-navy max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold space-y-5">
-            <div class="text-5xl animate-float">🎅✨</div>
-            <div class="space-y-1.5">
-                <span class="text-[11px] uppercase tracking-[0.22em] text-xmasGold font-semibold">Chào Mừng Bạn Đến Với Giáng Sinh 2026</span>
-                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white">
-                    Bạn Tên Là Gì?
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Nhập tên hoặc biệt danh của bạn để chúng mình lưu lời chào và ghi nhận trên bảng thống kê nhé!
-                </p>
-            </div>
-            <form id="visitorNameForm" class="space-y-3.5 text-left">
-                <div>
-                    <label for="visitorNameInput" class="block text-xs font-semibold text-xmasLightGold mb-1">Tên hoặc biệt danh của bạn</label>
-                    <input type="text" id="visitorNameInput" required maxlength="35" placeholder="Ví dụ: Linh, Anh Tuấn, Gia đình nhỏ..." class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-xmasGold/35 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
-                </div>
-                <button type="submit" id="submitVisitorNameBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
-                    Vào Trang Giáng Sinh 🎄
-                </button>
-            </form>
-        </div>
-    </div>
-
     <script>
         lucide.createIcons();
+
+        const VISITOR_NAME_STORAGE_KEY = 'xmas2026_visitor_name';
+
+        function getStoredVisitorName() {
+            return (
+                sessionStorage.getItem(VISITOR_NAME_STORAGE_KEY) ||
+                localStorage.getItem(VISITOR_NAME_STORAGE_KEY) ||
+                ''
+            ).trim();
+        }
+
+        function applyVisitorNameToUi(name) {
+            const cleanName = (name || '').trim();
+            const pill = document.getElementById('visitorGreetingPill');
+            const nameSpan = document.getElementById('visitorDisplayName');
+            const heroGreeting = document.getElementById('heroPersonalGreeting');
+            const wishAuthorInput = document.getElementById('wishAuthorInput');
+            const senderInput = document.getElementById('senderInput');
+
+            if (cleanName) {
+                if (pill) {
+                    pill.classList.remove('hidden');
+                    pill.classList.add('inline-flex');
+                }
+                if (nameSpan) nameSpan.textContent = cleanName;
+                if (heroGreeting) {
+                    heroGreeting.textContent = `Chào ${cleanName}! Dưới bầu trời đêm lung linh ánh sao và tuyết trắng, chúc bạn cùng những người thân yêu một mùa Giáng Sinh 2026 ngập tràn bình an, tiếng cười và thật nhiều kỷ niệm ngọt ngào.`;
+                }
+                if (wishAuthorInput && !wishAuthorInput.value.trim()) {
+                    wishAuthorInput.value = cleanName;
+                }
+                if (senderInput && (senderInput.value === 'Thân mến từ tôi' || !senderInput.value.trim())) {
+                    senderInput.value = cleanName;
+                    if (typeof updateCardPreview === 'function') updateCardPreview();
+                }
+            } else if (pill) {
+                pill.classList.add('hidden');
+                pill.classList.remove('inline-flex');
+            }
+        }
+
+        function openVisitorNameModal() {
+            const modal = document.getElementById('visitorNameModal');
+            const input = document.getElementById('visitorNameInput');
+            if (!modal) return;
+            if (input) {
+                input.value = getStoredVisitorName();
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                if (input) input.focus();
+            }, 60);
+        }
+        window.openVisitorNameModal = openVisitorNameModal;
+
+        function closeVisitorNameModal() {
+            const modal = document.getElementById('visitorNameModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const existingName = getStoredVisitorName();
+            applyVisitorNameToUi(existingName);
+
+            const nameForm = document.getElementById('visitorNameForm');
+            if (nameForm) {
+                nameForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const input = document.getElementById('visitorNameInput');
+                    const name = (input ? input.value : '').trim();
+                    if (!name) {
+                        if (typeof showToast === 'function') {
+                            showToast('⚠️', 'Vui lòng nhập tên của bạn trước khi tiếp tục nhé!');
+                        }
+                        return;
+                    }
+                    sessionStorage.setItem(VISITOR_NAME_STORAGE_KEY, name);
+                    localStorage.setItem(VISITOR_NAME_STORAGE_KEY, name);
+                    applyVisitorNameToUi(name);
+                    closeVisitorNameModal();
+
+                    if (typeof window.logVisitorNameVisit === 'function') {
+                        await window.logVisitorNameVisit(name);
+                    }
+                    if (typeof initAutoPlayMusic === 'function') {
+                        initAutoPlayMusic();
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast('🎄', `Chào mừng ${name} đến với Giáng Sinh 2026!`);
+                    }
+                });
+            }
+
+            if (!existingName) {
+                openVisitorNameModal();
+            }
+        });
 
         function renderHeaderFairyLights() {
             const container = document.getElementById('headerFairyLights');
@@ -1189,7 +1309,9 @@
             if (isReleasedNow()) {
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
-                document.body.classList.remove('overflow-hidden');
+                if (!document.getElementById('visitorNameModal') || document.getElementById('visitorNameModal').classList.contains('hidden')) {
+                    document.body.classList.remove('overflow-hidden');
+                }
                 return;
             }
 
@@ -1868,6 +1990,7 @@
         const likedInSession = new Set();
         let hasLoadedInitialConfig = false;
         let lastConfigSnapshotKey = '';
+        let lastLoggedVisitorName = '';
 
         const CARD_COLOR_STYLES = {
             red: 'bg-gradient-to-br from-[#8B1E24]/85 to-[#4A0E12]/95 border border-xmasGold/40',
@@ -1909,91 +2032,54 @@
             }
         }
 
-        function getSavedVisitorName() {
-            return (
-                sessionStorage.getItem('xmas2026_visitor_name') ||
-                localStorage.getItem('xmas2026_visitor_name') ||
-                ''
-            ).trim();
-        }
+        async function writeVisitorLog(visitorName) {
+            const cleanName = (visitorName || '').trim();
+            if (!db || !currentUser || !cleanName) return;
+            if (lastLoggedVisitorName === cleanName) return;
 
-        function openVisitorNameModalIfNeeded() {
-            if (getSavedVisitorName()) return;
-            const modal = document.getElementById('visitorNameModal');
-            if (!modal) return;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => {
-                document.getElementById('visitorNameInput')?.focus();
-            }, 60);
-        }
-
-        function closeVisitorNameModal() {
-            const modal = document.getElementById('visitorNameModal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function logVisitorNameToFirestore(name) {
-            if (!db || !currentUser || !name) return;
             try {
-                const todayKey = new Date().toISOString().slice(0, 10);
+                const nowMs = Date.now();
+                const todayKey = new Date(nowMs).toISOString().slice(0, 10);
                 const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
                 await addDoc(visitorLogsCol, {
-                    name,
+                    name: cleanName,
                     date: todayKey,
-                    visitedAt: Date.now(),
+                    visitedAt: nowMs,
                     uid: currentUser.uid
                 });
+                lastLoggedVisitorName = cleanName;
             } catch (err) {
-                console.warn('Không thể ghi tên khách vào visitor_logs:', err);
+                console.warn('Không thể ghi nhận tên người truy cập:', err);
             }
         }
 
-        document.getElementById('visitorNameForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const input = document.getElementById('visitorNameInput');
-            const btn = document.getElementById('submitVisitorNameBtn');
-            const name = (input ? input.value : '').trim();
-            if (!name) return;
-
-            sessionStorage.setItem('xmas2026_visitor_name', name);
-            localStorage.setItem('xmas2026_visitor_name', name);
-            closeVisitorNameModal();
-
-            if (typeof window.playXmasChime === 'function') {
-                window.playXmasChime();
-            }
-            window.showToast('🎅', `Chào mừng ${name} đến với Giáng Sinh 2026!`);
-
+        window.logVisitorNameVisit = async function (visitorName) {
             if (!db || !currentUser) {
                 await initFirebaseWishWall(true);
             }
-            if (btn) btn.disabled = true;
-            await logVisitorNameToFirestore(name);
-            if (btn) btn.disabled = false;
-        });
+            await writeVisitorLog(visitorName);
+        };
 
         async function recordPageVisit() {
             if (!db || !currentUser) return;
             try {
-                const todayKey = new Date().toISOString().slice(0, 10);
+                const nowMs = Date.now();
+                const todayKey = new Date(nowMs).toISOString().slice(0, 10);
                 const isNewSession = !sessionStorage.getItem('xmas2026_visit_counted');
                 const isNewVisitor = !localStorage.getItem('xmas2026_unique_visitor');
-                const visitorName = getSavedVisitorName();
+                const visitorName = (sessionStorage.getItem('xmas2026_visitor_name') || localStorage.getItem('xmas2026_visitor_name') || '').trim();
 
                 const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
                 const dailyRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics_daily', todayKey);
 
                 const summaryUpdate = {
                     totalPageViews: increment(1),
-                    lastVisitAt: Date.now()
+                    lastVisitAt: nowMs
                 };
                 const dailyUpdate = {
                     date: todayKey,
                     pageViews: increment(1),
-                    updatedAt: Date.now()
+                    updatedAt: nowMs
                 };
 
                 if (isNewSession) {
@@ -2010,8 +2096,8 @@
                 await setDoc(summaryRef, summaryUpdate, { merge: true });
                 await setDoc(dailyRef, dailyUpdate, { merge: true });
 
-                if (visitorName && isNewSession) {
-                    await logVisitorNameToFirestore(visitorName);
+                if (visitorName) {
+                    await writeVisitorLog(visitorName);
                 }
             } catch (err) {
                 console.warn('Không thể ghi nhận lượt truy cập:', err);
@@ -2021,21 +2107,10 @@
         function applyAdminSiteConfig(cfg) {
             if (!cfg) return;
 
-            const visitorResetAt = Number(cfg.visitorResetAt || 0);
-            const localResetAt = Number(localStorage.getItem('xmas2026_seen_visitor_reset_at') || 0);
-            if (visitorResetAt > 0 && visitorResetAt > localResetAt) {
-                localStorage.setItem('xmas2026_seen_visitor_reset_at', String(visitorResetAt));
-                localStorage.removeItem('xmas2026_visitor_name');
-                sessionStorage.removeItem('xmas2026_visitor_name');
-                sessionStorage.removeItem('xmas2026_visit_counted');
-                openVisitorNameModalIfNeeded();
-            }
-
             const snapshotKey = JSON.stringify({
                 features: cfg.features || {},
                 forceOpen: cfg.forceOpen === true,
                 forceClose: cfg.forceClose === true,
-                visitorResetAt: visitorResetAt,
                 customOrnaments: cfg.customOrnaments || [],
                 customCardThemes: cfg.customCardThemes || []
             });
@@ -2335,13 +2410,10 @@
                         (docSnap) => {
                             if (docSnap.exists()) {
                                 applyAdminSiteConfig(docSnap.data());
-                            } else {
-                                openVisitorNameModalIfNeeded();
                             }
                         },
                         (error) => {
                             console.warn('Lỗi đọc cấu hình site:', error && error.code ? error.code : error);
-                            openVisitorNameModalIfNeeded();
                         }
                     );
 
@@ -2370,7 +2442,6 @@
                     console.error('Lỗi khởi tạo Firebase:', error);
                     lastConnectionError = error.code || error.message || 'init-error';
                     setSyncStatus(false, `Lỗi kết nối (${error.code || 'kiểm tra Firebase'})`);
-                    openVisitorNameModalIfNeeded();
                     return false;
                 } finally {
                     initPromise = null;
@@ -2380,7 +2451,6 @@
             return initPromise;
         }
 
-        openVisitorNameModalIfNeeded();
         initFirebaseWishWall();
     </script>
 </body>
