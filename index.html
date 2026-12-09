@@ -1269,11 +1269,11 @@
         let adminForceClose = false;
 
         function isReleasedNow() {
+            if (adminForceClose === true) {
+                return sessionStorage.getItem(PREVIEW_BYPASS_KEY) === 'admin_lock_override';
+            }
             if (sessionStorage.getItem(PREVIEW_BYPASS_KEY) === '1') {
                 return true;
-            }
-            if (adminForceClose === true) {
-                return false;
             }
             if (adminForceOpen === true) {
                 return true;
@@ -1282,8 +1282,12 @@
         }
 
         function setAdminGateState(forceOpen, forceClose) {
+            const wasClosed = adminForceClose;
             adminForceOpen = forceOpen === true;
             adminForceClose = forceClose === true;
+            if (adminForceClose && !wasClosed) {
+                sessionStorage.removeItem(PREVIEW_BYPASS_KEY);
+            }
             updateReleaseGate();
         }
         window.setAdminGateState = setAdminGateState;
@@ -1337,7 +1341,7 @@
             const input = document.getElementById('previewPasscodeInput');
             const code = (input ? input.value : '').trim();
             if (code === OWNER_PREVIEW_CODE) {
-                sessionStorage.setItem(PREVIEW_BYPASS_KEY, '1');
+                sessionStorage.setItem(PREVIEW_BYPASS_KEY, adminForceClose ? 'admin_lock_override' : '1');
                 updateReleaseGate();
                 if (typeof initAutoPlayMusic === 'function') {
                     initAutoPlayMusic();
@@ -1970,6 +1974,7 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'giang-sinh-2026-default';
+        const LOCAL_CONFIG_MIRROR_KEY = `xmas2026_site_config_mirror_${appId}`;
         const fallbackFirebaseConfig = {
             apiKey: "AIzaSyDqeYudubN0uNMzQNaUDuHHNG08si4a8A0",
             authDomain: "giang-sinh-2026.firebaseapp.com",
@@ -2215,6 +2220,21 @@
             }
         }
 
+        try {
+            const localMirror = localStorage.getItem(LOCAL_CONFIG_MIRROR_KEY);
+            if (localMirror) {
+                applyAdminSiteConfig(JSON.parse(localMirror));
+            }
+        } catch (_) {}
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === LOCAL_CONFIG_MIRROR_KEY && e.newValue) {
+                try {
+                    applyAdminSiteConfig(JSON.parse(e.newValue));
+                } catch (_) {}
+            }
+        });
+
         document.querySelectorAll('.wish-color-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 selectedWishColor = btn.dataset.color || 'red';
@@ -2423,11 +2443,17 @@
                         siteConfigRef,
                         (docSnap) => {
                             if (docSnap.exists()) {
-                                applyAdminSiteConfig(docSnap.data());
+                                const data = docSnap.data();
+                                try {
+                                    localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(data));
+                                } catch (_) {}
+                                applyAdminSiteConfig(data);
                             }
                         },
                         (error) => {
                             console.warn('Lỗi đọc cấu hình site:', error && error.code ? error.code : error);
+                            lastConnectionError = error.code || 'config-listener-error';
+                            setSyncStatus(false, `Lỗi đọc cấu hình (${error.code || 'permission-denied'})`);
                         }
                     );
 
