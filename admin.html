@@ -224,19 +224,12 @@
                         <span class="text-sm font-medium">🎵 Nút bật/tắt nhạc nền</span>
                         <input type="checkbox" data-feature="bgMusic" checked class="feature-checkbox w-5 h-5 accent-amber-400">
                     </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-xmasRed/30 border border-xmasGold/40 cursor-pointer">
+                    <label class="flex items-center justify-between p-3.5 rounded-xl bg-xmasRed/35 border border-xmasGold/50 cursor-pointer">
                         <div>
-                            <span class="text-sm font-bold text-xmasGold block">🔓 Mở cửa trang web ngay lập tức</span>
-                            <span class="text-[11px] text-slate-300">Bỏ qua màn hình khóa chờ ngày 17/12/2026 cho mọi khách</span>
+                            <span class="text-sm font-bold text-xmasGold block">🚪 Mở cửa trang web ngay lập tức</span>
+                            <span class="text-[11px] text-slate-300">Bật = Mở cửa trang web cho mọi khách • Tắt = Đóng cửa / khóa màn hình chờ</span>
                         </div>
-                        <input type="checkbox" id="forceOpenCheckbox" class="w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-red-950/50 border border-red-400/40 cursor-pointer">
-                        <div>
-                            <span class="text-sm font-bold text-red-200 block">🔒 Đóng cửa trang web lại</span>
-                            <span class="text-[11px] text-slate-300">Khóa trang bằng màn hình chờ ngay cả khi đã tới ngày mở cửa</span>
-                        </div>
-                        <input type="checkbox" id="forceCloseCheckbox" class="w-5 h-5 accent-red-400">
+                        <input type="checkbox" id="siteDoorOpenCheckbox" class="w-5 h-5 accent-amber-400">
                     </label>
                 </div>
 
@@ -699,14 +692,13 @@
                 document.querySelectorAll('.feature-checkbox').forEach(cb => {
                     features[cb.dataset.feature] = cb.checked;
                 });
-                const forceOpen = document.getElementById('forceOpenCheckbox').checked;
-                const forceClose = document.getElementById('forceCloseCheckbox').checked;
-                if (forceOpen && forceClose) {
-                    showAdminToast('⚠️', 'Không thể bật đồng thời cả Mở cửa và Đóng cửa trang web!');
-                    return;
-                }
-                await updateSiteConfig({ features, forceOpen, forceClose });
-                showAdminToast('✅', forceClose ? 'Đã đóng cửa trang web!' : 'Đã lưu và đồng bộ cấu hình chức năng!');
+                const isSiteOpen = document.getElementById('siteDoorOpenCheckbox').checked;
+                await updateSiteConfig({
+                    features,
+                    forceOpen: isSiteOpen,
+                    forceClose: !isSiteOpen
+                });
+                showAdminToast('✅', isSiteOpen ? 'Đã mở cửa trang web cho mọi khách!' : 'Đã đóng cửa trang web!');
             } catch (err) {
                 showAdminToast('⚠️', 'Lỗi lưu cấu hình: ' + (err.code || err.message));
             }
@@ -872,8 +864,14 @@
                         document.querySelectorAll('.feature-checkbox').forEach(cb => {
                             cb.checked = features[cb.dataset.feature] !== false;
                         });
-                        document.getElementById('forceOpenCheckbox').checked = siteConfig.forceOpen === true;
-                        document.getElementById('forceCloseCheckbox').checked = siteConfig.forceClose === true;
+                        const doorCheckbox = document.getElementById('siteDoorOpenCheckbox');
+                        if (doorCheckbox) {
+                            if (typeof siteConfig.forceClose === 'boolean' || typeof siteConfig.forceOpen === 'boolean') {
+                                doorCheckbox.checked = siteConfig.forceClose === true ? false : siteConfig.forceOpen === true;
+                            } else {
+                                doorCheckbox.checked = false;
+                            }
+                        }
                         renderCustomOrnaments();
                         renderCustomCardThemes();
                     }
