@@ -916,6 +916,31 @@
         </div>
     </div>
 
+    <!-- Modal Nhập Tên Khách Truy Cập -->
+    <div id="visitorNameModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-navy max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold space-y-5">
+            <div class="text-5xl animate-float">🎅✨</div>
+            <div class="space-y-1.5">
+                <span class="text-[11px] uppercase tracking-[0.22em] text-xmasGold font-semibold">Chào Mừng Bạn Đến Với Giáng Sinh 2026</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white">
+                    Bạn Tên Là Gì?
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Nhập tên hoặc biệt danh của bạn để chúng mình lưu lời chào và ghi nhận trên bảng thống kê nhé!
+                </p>
+            </div>
+            <form id="visitorNameForm" class="space-y-3.5 text-left">
+                <div>
+                    <label for="visitorNameInput" class="block text-xs font-semibold text-xmasLightGold mb-1">Tên hoặc biệt danh của bạn</label>
+                    <input type="text" id="visitorNameInput" required maxlength="35" placeholder="Ví dụ: Linh, Anh Tuấn, Gia đình nhỏ..." class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-xmasGold/35 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
+                </div>
+                <button type="submit" id="submitVisitorNameBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
+                    Vào Trang Giáng Sinh 🎄
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script>
         lucide.createIcons();
 
@@ -1884,13 +1909,79 @@
             }
         }
 
+        function getSavedVisitorName() {
+            return (
+                sessionStorage.getItem('xmas2026_visitor_name') ||
+                localStorage.getItem('xmas2026_visitor_name') ||
+                ''
+            ).trim();
+        }
+
+        function openVisitorNameModalIfNeeded() {
+            if (getSavedVisitorName()) return;
+            const modal = document.getElementById('visitorNameModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                document.getElementById('visitorNameInput')?.focus();
+            }, 60);
+        }
+
+        function closeVisitorNameModal() {
+            const modal = document.getElementById('visitorNameModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function logVisitorNameToFirestore(name) {
+            if (!db || !currentUser || !name) return;
+            try {
+                const todayKey = new Date().toISOString().slice(0, 10);
+                const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
+                await addDoc(visitorLogsCol, {
+                    name,
+                    date: todayKey,
+                    visitedAt: Date.now(),
+                    uid: currentUser.uid
+                });
+            } catch (err) {
+                console.warn('Không thể ghi tên khách vào visitor_logs:', err);
+            }
+        }
+
+        document.getElementById('visitorNameForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('visitorNameInput');
+            const btn = document.getElementById('submitVisitorNameBtn');
+            const name = (input ? input.value : '').trim();
+            if (!name) return;
+
+            sessionStorage.setItem('xmas2026_visitor_name', name);
+            localStorage.setItem('xmas2026_visitor_name', name);
+            closeVisitorNameModal();
+
+            if (typeof window.playXmasChime === 'function') {
+                window.playXmasChime();
+            }
+            window.showToast('🎅', `Chào mừng ${name} đến với Giáng Sinh 2026!`);
+
+            if (!db || !currentUser) {
+                await initFirebaseWishWall(true);
+            }
+            if (btn) btn.disabled = true;
+            await logVisitorNameToFirestore(name);
+            if (btn) btn.disabled = false;
+        });
+
         async function recordPageVisit() {
             if (!db || !currentUser) return;
             try {
                 const todayKey = new Date().toISOString().slice(0, 10);
                 const isNewSession = !sessionStorage.getItem('xmas2026_visit_counted');
                 const isNewVisitor = !localStorage.getItem('xmas2026_unique_visitor');
-                const visitorName = (sessionStorage.getItem('xmas2026_visitor_name') || localStorage.getItem('xmas2026_visitor_name') || '').trim();
+                const visitorName = getSavedVisitorName();
 
                 const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
                 const dailyRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics_daily', todayKey);
@@ -1920,13 +2011,7 @@
                 await setDoc(dailyRef, dailyUpdate, { merge: true });
 
                 if (visitorName && isNewSession) {
-                    const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
-                    await addDoc(visitorLogsCol, {
-                        name: visitorName,
-                        date: todayKey,
-                        visitedAt: Date.now(),
-                        uid: currentUser.uid
-                    });
+                    await logVisitorNameToFirestore(visitorName);
                 }
             } catch (err) {
                 console.warn('Không thể ghi nhận lượt truy cập:', err);
@@ -1936,10 +2021,21 @@
         function applyAdminSiteConfig(cfg) {
             if (!cfg) return;
 
+            const visitorResetAt = Number(cfg.visitorResetAt || 0);
+            const localResetAt = Number(localStorage.getItem('xmas2026_seen_visitor_reset_at') || 0);
+            if (visitorResetAt > 0 && visitorResetAt > localResetAt) {
+                localStorage.setItem('xmas2026_seen_visitor_reset_at', String(visitorResetAt));
+                localStorage.removeItem('xmas2026_visitor_name');
+                sessionStorage.removeItem('xmas2026_visitor_name');
+                sessionStorage.removeItem('xmas2026_visit_counted');
+                openVisitorNameModalIfNeeded();
+            }
+
             const snapshotKey = JSON.stringify({
                 features: cfg.features || {},
                 forceOpen: cfg.forceOpen === true,
                 forceClose: cfg.forceClose === true,
+                visitorResetAt: visitorResetAt,
                 customOrnaments: cfg.customOrnaments || [],
                 customCardThemes: cfg.customCardThemes || []
             });
@@ -2239,10 +2335,13 @@
                         (docSnap) => {
                             if (docSnap.exists()) {
                                 applyAdminSiteConfig(docSnap.data());
+                            } else {
+                                openVisitorNameModalIfNeeded();
                             }
                         },
                         (error) => {
                             console.warn('Lỗi đọc cấu hình site:', error && error.code ? error.code : error);
+                            openVisitorNameModalIfNeeded();
                         }
                     );
 
@@ -2271,6 +2370,7 @@
                     console.error('Lỗi khởi tạo Firebase:', error);
                     lastConnectionError = error.code || error.message || 'init-error';
                     setSyncStatus(false, `Lỗi kết nối (${error.code || 'kiểm tra Firebase'})`);
+                    openVisitorNameModalIfNeeded();
                     return false;
                 } finally {
                     initPromise = null;
@@ -2280,6 +2380,7 @@
             return initPromise;
         }
 
+        openVisitorNameModalIfNeeded();
         initFirebaseWishWall();
     </script>
 </body>
