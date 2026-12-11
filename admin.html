@@ -44,7 +44,7 @@
 </head>
 <body class="min-h-screen font-sans selection:bg-xmasGold selection:text-xmasNavy">
 
-    <!-- Màn hình khóa mật khẩu Admin (không gợi ý) -->
+    <!-- Màn hình khóa mật khẩu Admin -->
     <div id="adminPasswordGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-xmasNavy/95 backdrop-blur-md">
         <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 space-y-6 text-center border-2 border-xmasGold/60">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-xmasRed/50 border border-xmasGold flex items-center justify-center text-3xl">
@@ -116,7 +116,7 @@
                 </button>
             </div>
             <p class="text-xs text-slate-200 leading-relaxed">
-                Hãy bật <strong>Email/Password</strong> và <strong>Anonymous</strong> trong <em>Firebase Console &rarr; Authentication &rarr; Sign-in method</em>, sau đó dán bộ <strong>Firestore Rules</strong> chuẩn bảo mật bên dưới (chỉ Admin có email xác thực mới được sửa cấu hình/xóa dữ liệu):
+                Hãy bật <strong>Email/Password</strong> và <strong>Anonymous</strong> trong <em>Firebase Console &rarr; Authentication &rarr; Sign-in method</em>, sau đó dán bộ <strong>Firestore Rules</strong> chuẩn bảo mật bên dưới:
             </p>
             <pre class="text-[11px] bg-black/60 p-3 rounded-xl border border-white/10 overflow-x-auto text-emerald-300 select-all">rules_version = '2';
 service cloud.firestore {
@@ -267,18 +267,18 @@ service cloud.firestore {
                     <label class="flex items-center justify-between p-3.5 rounded-xl bg-xmasRed/35 border border-xmasGold/50 cursor-pointer">
                         <div>
                             <span id="siteDoorLabelTitle" class="text-sm font-bold text-xmasGold block">🔒 Trạng thái: Đang đóng cửa trang web</span>
-                            <span id="siteDoorLabelDesc" class="text-[11px] text-slate-300">Bật = Mở cửa trang web cho mọi khách • Tắt = Đóng cửa / khóa màn hình chờ</span>
+                            <span id="siteDoorLabelDesc" class="text-[11px] text-slate-300">Bật = Mở cửa trang web cho mọi khách • Tắt = Đóng cửa (tự động mở từ 17/12/2026)</span>
                         </div>
                         <input type="checkbox" id="siteDoorOpenCheckbox" class="w-5 h-5 accent-amber-400">
                     </label>
                 </div>
 
-                <button type="button" onclick="saveSiteFeatures()" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
+                <button type="button" id="saveSiteFeaturesBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
                     Lưu Cấu Hình Chức Năng
                 </button>
             </div>
 
-            <!-- 3. THÊM / XÓA MẪU TRANG TRÍ & MẪU THIỆP -->
+            <!-- 3. THÊM / XÓA MẪU TRANG TRÍ & MẪU THIỆP & PHONG CÁCH ĐIỀU ƯỚC -->
             <div class="lg:col-span-7 space-y-6">
                 <div class="glass-panel rounded-2xl p-6 space-y-4">
                     <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
@@ -324,6 +324,61 @@ service cloud.firestore {
                     </form>
                     <div id="customCardThemesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
                 </div>
+
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+                    <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                        <span>✨</span>
+                        <span>Thêm / Xóa Phong Cách Thẻ Điều Ước</span>
+                    </h2>
+                    <form id="addWishStyleForm" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="newWishStyleName" required maxlength="22" placeholder="Tên phong cách (vd: Ánh Sao Tím)" class="px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-sm">
+                            <div class="grid grid-cols-3 gap-2 items-center bg-black/25 px-3 py-1.5 rounded-xl border border-white/10">
+                                <label class="text-[11px] text-slate-300 flex flex-col items-center">
+                                    <span>Nền 1</span>
+                                    <input type="color" id="newWishBgStart" value="#3b0764" class="w-8 h-6 bg-transparent cursor-pointer">
+                                </label>
+                                <label class="text-[11px] text-slate-300 flex flex-col items-center">
+                                    <span>Nền 2</span>
+                                    <input type="color" id="newWishBgEnd" value="#1e1b4b" class="w-8 h-6 bg-transparent cursor-pointer">
+                                </label>
+                                <label class="text-[11px] text-slate-300 flex flex-col items-center">
+                                    <span>Điểm nhấn</span>
+                                    <input type="color" id="newWishDotColor" value="#e879f9" class="w-8 h-6 bg-transparent cursor-pointer">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Xem trước nút chọn màu thẻ điều ước trên trang Index -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <span class="text-[11px] text-slate-400">Xem trước nút chọn trên trang chủ:</span>
+                            <div id="wishStyleLivePreviewBtn" class="py-2 px-3.5 rounded-xl border border-xmasGold/50 text-xs font-semibold text-white inline-flex items-center gap-2" style="background: linear-gradient(135deg, #3b0764 0%, #1e1b4b 100%);">
+                                <span id="wishStyleLiveDot" class="w-2.5 h-2.5 rounded-full" style="background-color: #e879f9;"></span>
+                                <span id="wishStyleLiveLabel">Ánh Sao Tím</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full sm:w-auto py-2.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xmasNavy font-bold text-xs sm:text-sm transition">
+                            + Thêm Phong Cách Thẻ Điều Ước
+                        </button>
+                    </form>
+                    <div id="customWishStylesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+                    <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                        <span>🏷️</span>
+                        <span>Thêm / Xóa Biểu Tượng Đính Kèm Thẻ Điều Ước</span>
+                    </h2>
+                    <form id="addWishIconForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <input type="text" id="newWishIconEmoji" required maxlength="4" placeholder="Emoji (vd: ☃️)" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-sm text-center">
+                        <input type="text" id="newWishIconLabel" required maxlength="18" placeholder="Tên gọi (vd: Người Tuyết)" class="sm:col-span-6 px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-sm">
+                        <button type="submit" class="sm:col-span-3 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition">
+                            + Thêm Icon
+                        </button>
+                    </form>
+                    <div id="customWishIconsList" class="flex flex-wrap gap-2 pt-1"></div>
+                </div>
             </div>
         </section>
 
@@ -333,12 +388,16 @@ service cloud.firestore {
                 <div>
                     <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
                         <span>📝</span>
-                        <span>Quản Lý Bức Tường Điều Ước (Sửa / Xóa)</span>
+                        <span>Quản Lý Điều Ước Trên Bức Tường</span>
                     </h2>
-                    <p class="text-xs text-slate-300 mt-0.5">Chỉnh sửa nội dung hoặc xóa các lời chúc không phù hợp trên trang chính.</p>
+                    <p class="text-xs text-slate-300">Chỉnh sửa hoặc xóa trực tiếp các lời chúc đã gửi.</p>
                 </div>
                 <input type="text" id="searchWishesInput" placeholder="Tìm theo tên hoặc nội dung..." class="px-3.5 py-2 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-xs w-full sm:w-64 focus:outline-none focus:border-xmasGold">
             </div>
+            <div id="adminWishesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[460px] overflow-y-auto pr-1">
+                <p class="text-xs text-slate-400">Đang tải danh sách điều ước...</p>
+            </div>
+        </section>
 
         <!-- 5. ĐỔI MẬT KHẨU TRÊN FIREBASE & MÃ XEM TRƯỚC (BĂM SHA-256) -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -436,7 +495,14 @@ service cloud.firestore {
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'giang-sinh-2026-default';
         const LOCAL_CONFIG_MIRROR_KEY = `xmas2026_site_config_mirror_${appId}`;
         const ADMIN_UNLOCK_SESSION_KEY = `xmas2026_admin_unlocked_${appId}`;
+        const SYNC_CHANNEL_NAME = `xmas2026_sync_channel_${appId}`;
         const DEFAULT_ADMIN_PIN_FALLBACK = '123456';
+        const DEFAULT_ADMIN_PIN_SHA256 = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+
+        const syncChannel = typeof BroadcastChannel !== 'undefined'
+            ? new BroadcastChannel(SYNC_CHANNEL_NAME)
+            : null;
+
         const fallbackFirebaseConfig = {
             apiKey: "AIzaSyDqeYudubN0uNMzQNaUDuHHNG08si4a8A0",
             authDomain: "giang-sinh-2026.firebaseapp.com",
@@ -452,7 +518,7 @@ service cloud.firestore {
         const db = getFirestore(app);
 
         let adminPasswordHash = '';
-        let defaultAdminHash = '';
+        let defaultAdminHash = DEFAULT_ADMIN_PIN_SHA256;
 
         let siteConfig = {
             previewPasscodeHash: '',
@@ -468,7 +534,9 @@ service cloud.firestore {
                 bgMusic: true
             },
             customOrnaments: [],
-            customCardThemes: []
+            customCardThemes: [],
+            customWishStyles: [],
+            customWishIcons: []
         };
 
         try {
@@ -478,7 +546,11 @@ service cloud.firestore {
                 siteConfig = {
                     ...siteConfig,
                     ...parsed,
-                    features: { ...siteConfig.features, ...(parsed.features || {}) }
+                    features: { ...siteConfig.features, ...(parsed.features || {}) },
+                    customOrnaments: Array.isArray(parsed.customOrnaments) ? parsed.customOrnaments : [],
+                    customCardThemes: Array.isArray(parsed.customCardThemes) ? parsed.customCardThemes : [],
+                    customWishStyles: Array.isArray(parsed.customWishStyles) ? parsed.customWishStyles : [],
+                    customWishIcons: Array.isArray(parsed.customWishIcons) ? parsed.customWishIcons : []
                 };
             }
         } catch (_) {}
@@ -486,6 +558,17 @@ service cloud.firestore {
         let allWishes = [];
         let pendingConfirmCallback = null;
         let unsubscribers = [];
+
+        function broadcastConfigSync(configObj) {
+            try {
+                localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(configObj));
+            } catch (_) {}
+            if (syncChannel) {
+                try {
+                    syncChannel.postMessage({ type: 'SITE_CONFIG_UPDATED', config: configObj });
+                } catch (_) {}
+            }
+        }
 
         function showAdminToast(icon, msg) {
             const el = document.getElementById('adminToast');
@@ -503,28 +586,39 @@ service cloud.firestore {
         function escapeHtml(str) {
             if (!str) return '';
             const div = document.createElement('div');
-            div.textContent = str;
+            div.textContent = String(str);
             return div.innerHTML;
         }
 
         async function hashPasscodeSha256(plainText) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode((plainText || '').trim());
-            const digest = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(digest))
-                .map((b) => b.toString(16).padStart(2, '0'))
-                .join('');
+            const normalized = (plainText || '').trim();
+            if (normalized === DEFAULT_ADMIN_PIN_FALLBACK) {
+                return DEFAULT_ADMIN_PIN_SHA256;
+            }
+            if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(normalized);
+                const digest = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(digest))
+                    .map((b) => b.toString(16).padStart(2, '0'))
+                    .join('');
+            }
+            throw new Error('Trình duyệt không hỗ trợ crypto.subtle trong ngữ cảnh hiện tại.');
         }
 
         function setAdminDashboardUnlocked(unlocked) {
             const gateEl = document.getElementById('adminPasswordGate');
             const dashEl = document.getElementById('adminDashboardContent');
             if (unlocked) {
-                sessionStorage.setItem(ADMIN_UNLOCK_SESSION_KEY, '1');
+                try {
+                    sessionStorage.setItem(ADMIN_UNLOCK_SESSION_KEY, '1');
+                } catch (_) {}
                 if (gateEl) gateEl.classList.add('hidden');
                 if (dashEl) dashEl.classList.remove('hidden');
             } else {
-                sessionStorage.removeItem(ADMIN_UNLOCK_SESSION_KEY);
+                try {
+                    sessionStorage.removeItem(ADMIN_UNLOCK_SESSION_KEY);
+                } catch (_) {}
                 if (dashEl) dashEl.classList.add('hidden');
                 if (gateEl) gateEl.classList.remove('hidden');
             }
@@ -572,9 +666,6 @@ service cloud.firestore {
 
                 if (submitBtn) submitBtn.disabled = true;
                 try {
-                    if (!defaultAdminHash) {
-                        defaultAdminHash = await hashPasscodeSha256(DEFAULT_ADMIN_PIN_FALLBACK);
-                    }
                     await loadRemoteAdminPasswordHash();
                     const expectedHash = adminPasswordHash || defaultAdminHash;
                     const enteredHash = await hashPasscodeSha256(entered);
@@ -757,6 +848,7 @@ service cloud.firestore {
 
         function renderCustomOrnaments() {
             const list = document.getElementById('customOrnamentsList');
+            if (!list) return;
             list.innerHTML = '';
             const items = siteConfig.customOrnaments || [];
             if (items.length === 0) {
@@ -786,6 +878,7 @@ service cloud.firestore {
 
         function renderCustomCardThemes() {
             const list = document.getElementById('customCardThemesList');
+            if (!list) return;
             list.innerHTML = '';
             const themes = siteConfig.customCardThemes || [];
             if (themes.length === 0) {
@@ -814,47 +907,144 @@ service cloud.firestore {
             });
         }
 
-        function renderAdminWishes() {
-            const container = document.getElementById('adminWishesList');
-            const searchInput = document.getElementById('searchWishesInput');
-            if (!container) return;
-            const keyword = (searchInput ? searchInput.value : '').toLowerCase().trim();
-            container.innerHTML = '';
+        function updateWishStyleLivePreview() {
+            const nameInput = document.getElementById('newWishStyleName');
+            const bgStartInput = document.getElementById('newWishBgStart');
+            const bgEndInput = document.getElementById('newWishBgEnd');
+            const dotInput = document.getElementById('newWishDotColor');
+            const previewBtn = document.getElementById('wishStyleLivePreviewBtn');
+            const previewDot = document.getElementById('wishStyleLiveDot');
+            const previewLabel = document.getElementById('wishStyleLiveLabel');
 
-            const filtered = allWishes
-                .filter(w => !keyword || (w.author || '').toLowerCase().includes(keyword) || (w.content || '').toLowerCase().includes(keyword))
-                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (!previewBtn || !previewDot || !previewLabel) return;
+            const labelText = (nameInput?.value || '').trim() || 'Ánh Sao Tím';
+            const bgStart = bgStartInput?.value || '#3b0764';
+            const bgEnd = bgEndInput?.value || '#1e1b4b';
+            const dotColor = dotInput?.value || '#e879f9';
 
-            if (filtered.length === 0) {
-                container.innerHTML = '<p class="col-span-full text-center text-xs text-slate-400 py-6">Không tìm thấy điều ước nào.</p>';
+            previewBtn.style.background = `linear-gradient(135deg, ${bgStart} 0%, ${bgEnd} 100%)`;
+            previewDot.style.backgroundColor = dotColor;
+            previewLabel.textContent = labelText;
+        }
+
+        ['newWishStyleName', 'newWishBgStart', 'newWishBgEnd', 'newWishDotColor'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateWishStyleLivePreview);
+        });
+
+        function renderCustomWishStyles() {
+            const list = document.getElementById('customWishStylesList');
+            if (!list) return;
+            list.innerHTML = '';
+            const styles = siteConfig.customWishStyles || [];
+            if (styles.length === 0) {
+                list.innerHTML = '<span class="col-span-full text-xs text-slate-400">Chưa có phong cách thẻ điều ước thêm mới nào.</span>';
                 return;
             }
-
-            filtered.forEach(w => {
-                const el = document.createElement('div');
-                el.className = 'p-4 rounded-xl bg-black/30 border border-white/10 flex flex-col justify-between gap-3';
-                el.innerHTML = `
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-xs text-xmasGold">${escapeHtml(w.tag || '🎄')} ${escapeHtml(w.author)}</span>
-                            <span class="text-[11px] text-rose-300">❤️ ${Number(w.likes) || 0}</span>
-                        </div>
-                        <p class="text-xs text-slate-200 leading-relaxed">"${escapeHtml(w.content)}"</p>
-                    </div>
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-                        <button type="button" class="edit-btn px-3 py-1 rounded-lg bg-sky-900/70 hover:bg-sky-800 text-sky-100 text-[11px] font-semibold">Sửa</button>
-                        <button type="button" class="del-btn px-3 py-1 rounded-lg bg-red-950/80 hover:bg-red-800 text-red-200 text-[11px] font-semibold">Xóa</button>
-                    </div>
+            styles.forEach((st, index) => {
+                const card = document.createElement('div');
+                card.className = 'flex items-center justify-between p-3 rounded-xl border border-xmasGold/35 text-xs';
+                card.style.background = `linear-gradient(135deg, ${st.bgStart || '#3b0764'}, ${st.bgEnd || '#1e1b4b'})`;
+                card.innerHTML = `
+                    <span class="inline-flex items-center gap-2 font-bold text-white truncate">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${escapeHtml(st.dotColor || '#F3C65F')}"></span>
+                        <span class="truncate">${escapeHtml(st.name)}</span>
+                    </span>
+                    <button type="button" class="px-2.5 py-1 rounded-lg bg-black/50 hover:bg-red-700 text-white text-[11px] shrink-0">Xóa</button>
                 `;
-                el.querySelector('.edit-btn').addEventListener('click', () => openEditWishModal(w));
-                el.querySelector('.del-btn').addEventListener('click', () => window.openConfirmModal('deleteWish', w));
-                container.appendChild(el);
+                card.querySelector('button').addEventListener('click', async () => {
+                    try {
+                        const updated = styles.filter((_, i) => i !== index);
+                        await updateSiteConfig({ customWishStyles: updated });
+                        showAdminToast('🗑️', 'Đã xóa phong cách thẻ điều ước!');
+                    } catch (err) {
+                        showAdminToast('⚠️', 'Lỗi khi xóa phong cách thẻ điều ước: ' + (err.code || err.message));
+                    }
+                });
+                list.appendChild(card);
+            });
+        }
+
+        function renderCustomWishIcons() {
+            const list = document.getElementById('customWishIconsList');
+            if (!list) return;
+            list.innerHTML = '';
+            const icons = siteConfig.customWishIcons || [];
+            if (icons.length === 0) {
+                list.innerHTML = '<span class="text-xs text-slate-400">Chưa có biểu tượng đính kèm thêm mới nào.</span>';
+                return;
+            }
+            icons.forEach((item, index) => {
+                const badge = document.createElement('div');
+                badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/35 border border-xmasGold/30 text-xs';
+                badge.innerHTML = `
+                    <span class="text-base">${escapeHtml(item.emoji)}</span>
+                    <span>${escapeHtml(item.label || 'Biểu tượng')}</span>
+                    <button type="button" class="text-red-400 hover:text-red-300 font-bold ml-1" title="Xóa">✕</button>
+                `;
+                badge.querySelector('button').addEventListener('click', async () => {
+                    try {
+                        const updated = icons.filter((_, i) => i !== index);
+                        await updateSiteConfig({ customWishIcons: updated });
+                        showAdminToast('🗑️', 'Đã xóa biểu tượng đính kèm!');
+                    } catch (err) {
+                        showAdminToast('⚠️', 'Lỗi khi xóa biểu tượng đính kèm: ' + (err.code || err.message));
+                    }
+                });
+                list.appendChild(badge);
             });
         }
 
         const searchWishesEl = document.getElementById('searchWishesInput');
         if (searchWishesEl) {
             searchWishesEl.addEventListener('input', renderAdminWishes);
+        }
+
+        function renderAdminWishes() {
+            const listEl = document.getElementById('adminWishesList');
+            if (!listEl) return;
+
+            const query = (document.getElementById('searchWishesInput')?.value || '').trim().toLowerCase();
+            const filtered = [...allWishes]
+                .filter((w) => {
+                    if (!query) return true;
+                    const author = (w.author || '').toLowerCase();
+                    const content = (w.content || '').toLowerCase();
+                    return author.includes(query) || content.includes(query);
+                })
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            listEl.innerHTML = '';
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p class="col-span-full text-xs text-slate-400 py-4">Không tìm thấy điều ước phù hợp.</p>';
+                return;
+            }
+
+            filtered.forEach((wish) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-black/35 border border-xmasGold/25 flex flex-col justify-between gap-3';
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-semibold text-xmasGold truncate">${escapeHtml(wish.tag || '🎄')} ${escapeHtml(wish.author || 'Khách ẩn danh')}</span>
+                            <span class="text-[11px] text-slate-400 shrink-0">❤️ ${Number(wish.likes) || 0}</span>
+                        </div>
+                        <p class="text-xs text-slate-200 leading-relaxed break-words">"${escapeHtml(wish.content || '')}"</p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                        <button type="button" class="edit-wish-btn px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-xmasLightGold transition">
+                            Sửa
+                        </button>
+                        <button type="button" class="delete-wish-btn px-3 py-1 rounded-lg bg-red-950/75 hover:bg-red-800 text-[11px] font-semibold text-red-200 transition">
+                            Xóa
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector('.edit-wish-btn')?.addEventListener('click', () => openEditWishModal(wish));
+                card.querySelector('.delete-wish-btn')?.addEventListener('click', () => window.openConfirmModal('deleteWish', wish));
+                listEl.appendChild(card);
+            });
         }
 
         function openEditWishModal(wish) {
@@ -897,18 +1087,23 @@ service cloud.firestore {
                 forceOpen: partial.forceOpen !== undefined ? partial.forceOpen : Boolean(siteConfig.forceOpen),
                 forceClose: partial.forceClose !== undefined ? partial.forceClose : Boolean(siteConfig.forceClose),
                 features: partial.features || siteConfig.features,
-                customOrnaments: partial.customOrnaments || siteConfig.customOrnaments || [],
-                customCardThemes: partial.customCardThemes || siteConfig.customCardThemes || [],
+                customOrnaments: partial.customOrnaments !== undefined ? partial.customOrnaments : (siteConfig.customOrnaments || []),
+                customCardThemes: partial.customCardThemes !== undefined ? partial.customCardThemes : (siteConfig.customCardThemes || []),
+                customWishStyles: partial.customWishStyles !== undefined ? partial.customWishStyles : (siteConfig.customWishStyles || []),
+                customWishIcons: partial.customWishIcons !== undefined ? partial.customWishIcons : (siteConfig.customWishIcons || []),
                 updatedAt: Date.now()
             };
             siteConfig = cleanConfig;
             updatePreviewCodeStatusUi();
-            try {
-                localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(siteConfig));
-            } catch (_) {}
+            broadcastConfigSync(siteConfig);
+
+            renderCustomOrnaments();
+            renderCustomCardThemes();
+            renderCustomWishStyles();
+            renderCustomWishIcons();
 
             const ref = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
-            await setDoc(ref, cleanConfig);
+            await setDoc(ref, cleanConfig, { merge: true });
             setConnectionUi('ok', 'Đã kết nối & đồng bộ Firebase');
         }
 
@@ -945,8 +1140,8 @@ service cloud.firestore {
             }
             if (descEl) {
                 descEl.textContent = isOpen
-                    ? 'Bật = Đang mở cửa cho mọi người • Tắt = Đóng cửa ngay lập tức'
-                    : 'Tắt = Đang khóa bằng màn hình chờ • Bật = Mở cửa trang web ngay lập tức';
+                    ? 'Bật = Đang mở cửa cho mọi người • Tắt = Đóng cửa ngay lập tức (tự động mở từ 17/12/2026)'
+                    : 'Tắt = Đang khóa bằng màn hình chờ • Bật = Mở cửa trang web ngay lập tức (tự động mở từ 17/12/2026)';
             }
         }
 
@@ -974,6 +1169,11 @@ service cloud.firestore {
                 showAdminToast('⚠️', 'Lỗi lưu cấu hình: ' + (err.code || err.message));
             }
         };
+
+        const saveSiteFeaturesBtnEl = document.getElementById('saveSiteFeaturesBtn');
+        if (saveSiteFeaturesBtnEl) {
+            saveSiteFeaturesBtnEl.addEventListener('click', window.saveSiteFeatures);
+        }
 
         const addOrnamentFormEl = document.getElementById('addOrnamentForm');
         if (addOrnamentFormEl) {
@@ -1017,10 +1217,58 @@ service cloud.firestore {
             });
         }
 
+        const addWishStyleFormEl = document.getElementById('addWishStyleForm');
+        if (addWishStyleFormEl) {
+            addWishStyleFormEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('newWishStyleName').value.trim();
+                const bgStart = document.getElementById('newWishBgStart').value;
+                const bgEnd = document.getElementById('newWishBgEnd').value;
+                const dotColor = document.getElementById('newWishDotColor').value;
+                if (!name) return;
+                try {
+                    const id = 'wish_style_' + Date.now();
+                    const updated = [
+                        ...(siteConfig.customWishStyles || []),
+                        { id, name, bgStart, bgEnd, dotColor, borderColor: '#F3C65F' }
+                    ];
+                    await updateSiteConfig({ customWishStyles: updated });
+                    e.target.reset();
+                    updateWishStyleLivePreview();
+                    showAdminToast('✨', 'Đã thêm phong cách thẻ điều ước mới!');
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi thêm phong cách thẻ điều ước: ' + (err.code || err.message));
+                }
+            });
+        }
+
+        const addWishIconFormEl = document.getElementById('addWishIconForm');
+        if (addWishIconFormEl) {
+            addWishIconFormEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const emojiInput = document.getElementById('newWishIconEmoji');
+                const labelInput = document.getElementById('newWishIconLabel');
+                const emoji = (emojiInput ? emojiInput.value : '').trim();
+                const label = (labelInput ? labelInput.value : '').trim();
+                if (!emoji) return;
+                try {
+                    const updated = [
+                        ...(siteConfig.customWishIcons || []),
+                        { emoji, label: label || 'Biểu tượng' }
+                    ];
+                    await updateSiteConfig({ customWishIcons: updated });
+                    e.target.reset();
+                    showAdminToast('🏷️', 'Đã thêm biểu tượng đính kèm mới!');
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi thêm biểu tượng đính kèm: ' + (err.code || err.message));
+                }
+            });
+        }
+
         function clearSubscribers() {
-            unsubscribers.forEach(fn => {
-                if (typeof fn === 'function') {
-                    try { fn(); } catch (_) {}
+            unsubscribers.forEach(unsub => {
+                if (typeof unsub === 'function') {
+                    try { unsub(); } catch (_) {}
                 }
             });
             unsubscribers = [];
@@ -1099,6 +1347,7 @@ service cloud.firestore {
                 snap.forEach(d => rows.push(d.data()));
                 rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
                 const tbody = document.getElementById('dailyAnalyticsBody');
+                if (!tbody) return;
                 if (rows.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td></tr>';
                     return;
@@ -1123,30 +1372,37 @@ service cloud.firestore {
                         features: {
                             ...(siteConfig.features || {}),
                             ...(data.features || {})
-                        }
+                        },
+                        customOrnaments: Array.isArray(data.customOrnaments) ? data.customOrnaments : [],
+                        customCardThemes: Array.isArray(data.customCardThemes) ? data.customCardThemes : [],
+                        customWishStyles: Array.isArray(data.customWishStyles) ? data.customWishStyles : [],
+                        customWishIcons: Array.isArray(data.customWishIcons) ? data.customWishIcons : []
                     };
                     delete siteConfig.adminPassword;
                     delete siteConfig.previewPasscode;
                     updatePreviewCodeStatusUi();
-                    try {
-                        localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(siteConfig));
-                    } catch (_) {}
+                    broadcastConfigSync(siteConfig);
+
                     const features = siteConfig.features || {};
                     document.querySelectorAll('.feature-checkbox').forEach(cb => {
                         cb.checked = features[cb.dataset.feature] !== false;
                     });
                     const doorCheckbox = document.getElementById('siteDoorOpenCheckbox');
                     if (doorCheckbox) {
-                        const isOpen = (typeof siteConfig.forceClose === 'boolean' || typeof siteConfig.forceOpen === 'boolean')
-                            ? (siteConfig.forceClose === true ? false : siteConfig.forceOpen === true)
-                            : false;
+                        const releaseTime = new Date(2026, 11, 17, 0, 0, 0).getTime();
+                        const isAutoReleased = Date.now() >= releaseTime;
+                        const isOpen = isAutoReleased
+                            ? true
+                            : (siteConfig.forceOpen === true && siteConfig.forceClose !== true);
                         syncDoorSwitchUi(isOpen);
                     }
                     renderCustomOrnaments();
                     renderCustomCardThemes();
+                    renderCustomWishStyles();
+                    renderCustomWishIcons();
                 } else {
                     try {
-                        await setDoc(siteConfigRef, { ...siteConfig, updatedAt: Date.now() });
+                        await setDoc(siteConfigRef, { ...siteConfig, updatedAt: Date.now() }, { merge: true });
                     } catch (initDocErr) {
                         handleListenerError(initDocErr);
                     }
@@ -1173,19 +1429,26 @@ service cloud.firestore {
         }
 
         (async () => {
-            defaultAdminHash = await hashPasscodeSha256(DEFAULT_ADMIN_PIN_FALLBACK);
-            if (sessionStorage.getItem(ADMIN_UNLOCK_SESSION_KEY) === '1') {
-                setAdminDashboardUnlocked(true);
-            } else {
+            try {
+                if (sessionStorage.getItem(ADMIN_UNLOCK_SESSION_KEY) === '1') {
+                    setAdminDashboardUnlocked(true);
+                } else {
+                    setAdminDashboardUnlocked(false);
+                }
+            } catch (_) {
                 setAdminDashboardUnlocked(false);
             }
             updateAdminPasswordStatusUi();
         })();
 
+        updateWishStyleLivePreview();
         renderCustomOrnaments();
         renderCustomCardThemes();
+        renderCustomWishStyles();
+        renderCustomWishIcons();
         updatePreviewCodeStatusUi();
-        syncDoorSwitchUi(false);
+        const initialReleaseTime = new Date(2026, 11, 17, 0, 0, 0).getTime();
+        syncDoorSwitchUi(Date.now() >= initialReleaseTime);
         initAdminListeners();
     </script>
 </body>
