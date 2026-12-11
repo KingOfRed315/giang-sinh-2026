@@ -249,10 +249,10 @@
 
             <form onsubmit="unlockPreviewWithCode(event)" class="pt-3 border-t border-white/10 max-w-sm mx-auto space-y-2">
                 <label for="previewPasscodeInput" class="block text-[11px] text-slate-400">
-                    Bạn là chủ trang web? Nhập mã xem trước để kiểm tra sớm:
+                    Khu vực dành riêng cho quản trị viên:
                 </label>
                 <div class="flex items-center gap-2">
-                    <input type="password" id="previewPasscodeInput" placeholder="Mã xem trước..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/40 border border-xmasGold/30 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-xmasGold">
+                    <input type="password" id="previewPasscodeInput" placeholder="Nhập mã bí mật..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/40 border border-xmasGold/30 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-xmasGold">
                     <button type="submit" class="px-4 py-2 rounded-xl bg-xmasGold text-xmasNavy font-bold text-xs hover:bg-amber-300 transition shrink-0">
                         Mở Xem Trước
                     </button>
@@ -1264,9 +1264,16 @@
             XMAS_RELEASE_DATE.getTime() - RELEASE_DAYS_BEFORE * 24 * 60 * 60 * 1000
         );
         const PREVIEW_BYPASS_KEY = 'xmas2026_preview_unlocked';
-        const OWNER_PREVIEW_CODE = 'noel2026';
+        let ownerPreviewCode = 'GS2026@Secret!';
         let adminForceOpen = false;
         let adminForceClose = false;
+
+        function setAdminPreviewCode(newCode) {
+            if (typeof newCode === 'string' && newCode.trim().length > 0) {
+                ownerPreviewCode = newCode.trim();
+            }
+        }
+        window.setAdminPreviewCode = setAdminPreviewCode;
 
         function isReleasedNow() {
             if (adminForceClose === true) {
@@ -1340,15 +1347,17 @@
             event.preventDefault();
             const input = document.getElementById('previewPasscodeInput');
             const code = (input ? input.value : '').trim();
-            if (code === OWNER_PREVIEW_CODE) {
+            if (code === ownerPreviewCode) {
                 sessionStorage.setItem(PREVIEW_BYPASS_KEY, adminForceClose ? 'admin_lock_override' : '1');
+                if (input) input.value = '';
                 updateReleaseGate();
                 if (typeof initAutoPlayMusic === 'function') {
                     initAutoPlayMusic();
                 }
-                showToast('🔓', 'Đã mở chế độ xem trước cho phiên làm việc này!');
+                showToast('🔓', 'Xác thực thành công! Đã mở chế độ xem trước.');
             } else {
-                showToast('⚠️', 'Mã xem trước chưa đúng (mã mặc định: noel2026).');
+                if (input) input.value = '';
+                showToast('🔒', 'Mã bí mật không chính xác!');
             }
         }
 
@@ -1530,6 +1539,7 @@
 
         function selectOrnament(emoji) {
             selectedOrnament = emoji;
+            window.selectedOrnament = emoji;
             document.querySelectorAll('.orn-btn').forEach(btn => {
                 if (btn.dataset.orn === emoji) {
                     btn.classList.add('bg-xmasGold/25', 'border-2', 'border-xmasGold');
@@ -1540,6 +1550,7 @@
                 }
             });
         }
+        window.selectedOrnament = selectedOrnament;
         window.selectOrnament = selectOrnament;
 
         function updateOrnamentCounter() {
@@ -2111,6 +2122,10 @@
 
         function applyAdminSiteConfig(cfg) {
             if (!cfg) return;
+
+            if (typeof window.setAdminPreviewCode === 'function' && cfg.previewPasscode) {
+                window.setAdminPreviewCode(cfg.previewPasscode);
+            }
 
             const snapshotKey = JSON.stringify({
                 features: cfg.features || {},
