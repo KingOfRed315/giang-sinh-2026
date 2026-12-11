@@ -44,28 +44,32 @@
 </head>
 <body class="min-h-screen font-sans selection:bg-xmasGold selection:text-xmasNavy">
 
-    <!-- Màn hình đăng nhập Admin -->
-    <div id="adminLoginGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-xmasNavy/95 backdrop-blur-md">
-        <div class="glass-panel max-w-md w-full rounded-3xl p-8 space-y-6 text-center border-2 border-xmasGold/60">
+    <!-- Màn hình khóa mật khẩu Admin (không gợi ý) -->
+    <div id="adminPasswordGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-xmasNavy/95 backdrop-blur-md">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 space-y-6 text-center border-2 border-xmasGold/60">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-xmasRed/50 border border-xmasGold flex items-center justify-center text-3xl">
                 🔐
             </div>
             <div class="space-y-1.5">
-                <h1 class="font-serif text-2xl font-bold text-xmasGold">Quản Trị Giáng Sinh 2026</h1>
-                <p class="text-xs text-slate-300">Nhập mật khẩu quản trị viên để xem thống kê và chỉnh sửa trang web</p>
+                <h1 class="font-serif text-2xl font-bold text-xmasGold">Xác Thực Quản Trị Viên</h1>
+                <p class="text-xs text-slate-300">Nhập mật khẩu để truy cập bảng điều khiển Giáng Sinh 2026</p>
             </div>
-            <form id="adminLoginForm" class="space-y-4 text-left">
+            <form id="adminPasswordGateForm" class="space-y-4 text-left">
                 <div>
-                    <label for="adminPasswordInput" class="block text-xs font-semibold text-xmasLightGold mb-1.5">Mật khẩu Admin</label>
-                    <input type="password" id="adminPasswordInput" required placeholder="Nhập mật khẩu quản trị..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-xmasGold/35 text-white text-sm focus:outline-none focus:border-xmasGold">
+                    <label for="gateAdminPasswordInput" class="block text-xs font-semibold text-xmasLightGold mb-1.5">Mật khẩu Admin</label>
+                    <input
+                        type="password"
+                        id="gateAdminPasswordInput"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Nhập mật khẩu..."
+                        class="w-full px-4 py-3 rounded-xl bg-black/40 border border-xmasGold/35 text-white text-sm focus:outline-none focus:border-xmasGold"
+                    >
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
-                    Đăng Nhập Bảng Điều Khiển
+                <button type="submit" id="gateAdminSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
+                    Mở Bảng Điều Khiển
                 </button>
             </form>
-            <p class="text-[11px] text-slate-400">
-                Khu vực bảo mật chỉ dành cho quản trị viên trang web.
-            </p>
         </div>
     </div>
 
@@ -80,6 +84,7 @@
                     <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300 mt-0.5">
                         <span id="fbStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span id="fbStatusLabel">Đang kết nối Firebase...</span>
+                        <span id="adminAccountEmail" class="text-xmasLightGold font-medium"></span>
                         <span id="fbErrorDetail" class="text-rose-300"></span>
                         <button type="button" id="retryConnectBtn" onclick="retryFirebaseConnection()" class="hidden px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-xmasGold text-[11px] font-semibold">
                             Thử lại
@@ -92,27 +97,46 @@
                     <i data-lucide="external-link" class="w-4 h-4 text-xmasGold"></i>
                     <span>Về Trang Index</span>
                 </a>
-                <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-400/35 text-xs font-semibold text-red-200 flex items-center gap-1.5 transition">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                    <span>Đăng Xuất</span>
+                <button type="button" onclick="lockAdminDashboard()" class="px-4 py-2 rounded-xl bg-red-950/75 hover:bg-red-900 border border-red-400/35 text-xs font-semibold text-red-200 flex items-center gap-1.5 transition">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Khóa Lại</span>
                 </button>
             </div>
         </header>
 
-        <!-- Banner cảnh báo nếu Firebase Firestore chưa mở quyền -->
-        <div id="firebaseRulesAlert" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border-2 border-rose-400/70 bg-rose-950/50 space-y-2">
+        <!-- Hướng dẫn Firestore Rules chuẩn bảo mật -->
+        <div id="firebaseRulesAlert" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border-2 border-rose-400/70 bg-rose-950/50 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
                 <h3 class="text-sm font-bold text-rose-200 flex items-center gap-2">
                     <span>🚨</span>
-                    <span>Firebase Firestore đang chặn ghi/đọc dữ liệu (permission-denied)</span>
+                    <span>Firebase Firestore báo thiếu quyền (permission-denied)</span>
                 </h3>
                 <button type="button" onclick="retryFirebaseConnection()" class="px-3 py-1 rounded-lg bg-xmasGold text-xmasNavy font-bold text-xs">
-                    Kiểm tra lại kết nối
+                    Kiểm tra lại
                 </button>
             </div>
             <p class="text-xs text-slate-200 leading-relaxed">
-                Để trang <strong>Admin</strong> và trang <strong>Index</strong> cập nhật trực tiếp cho nhau trên mọi thiết bị, bạn cần vào <strong>Firebase Console &rarr; Firestore Database &rarr; Rules</strong> và dán quy tắc cho phép đọc/ghi, đồng thời bật <strong>Authentication &rarr; Sign-in method &rarr; Anonymous</strong>. (Hiện tại hệ thống vẫn tự lưu dự phòng trên cùng trình duyệt).
+                Hãy bật <strong>Email/Password</strong> và <strong>Anonymous</strong> trong <em>Firebase Console &rarr; Authentication &rarr; Sign-in method</em>, sau đó dán bộ <strong>Firestore Rules</strong> chuẩn bảo mật bên dưới (chỉ Admin có email xác thực mới được sửa cấu hình/xóa dữ liệu):
             </p>
+            <pre class="text-[11px] bg-black/60 p-3 rounded-xl border border-white/10 overflow-x-auto text-emerald-300 select-all">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &amp;&amp; request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    match /artifacts/{appId}/public/data/config/{docId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/wishes/{wishId} {
+      allow read, create, update: if request.auth != null;
+      allow delete: if isAdmin();
+    }
+    match /artifacts/{appId}/public/data/{col}/{docId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
         </div>
 
         <!-- 1. THỐNG KÊ LƯỢT TRUY CẬP -->
@@ -242,7 +266,7 @@
                     </label>
                     <label class="flex items-center justify-between p-3.5 rounded-xl bg-xmasRed/35 border border-xmasGold/50 cursor-pointer">
                         <div>
-                            <span id="siteDoorLabelTitle" class="text-sm font-bold text-xmasGold block">🚪 Mở cửa trang web ngay lập tức</span>
+                            <span id="siteDoorLabelTitle" class="text-sm font-bold text-xmasGold block">🔒 Trạng thái: Đang đóng cửa trang web</span>
                             <span id="siteDoorLabelDesc" class="text-[11px] text-slate-300">Bật = Mở cửa trang web cho mọi khách • Tắt = Đóng cửa / khóa màn hình chờ</span>
                         </div>
                         <input type="checkbox" id="siteDoorOpenCheckbox" class="w-5 h-5 accent-amber-400">
@@ -316,28 +340,31 @@
                 <input type="text" id="searchWishesInput" placeholder="Tìm theo tên hoặc nội dung..." class="px-3.5 py-2 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-xs w-full sm:w-64 focus:outline-none focus:border-xmasGold">
             </div>
 
-            <div id="adminWishesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[460px] overflow-y-auto pr-1"></div>
-        </section>
-
-        <!-- 5. ĐỔI MẬT KHẨU ADMIN & MÃ XEM TRƯỚC -->
+        <!-- 5. ĐỔI MẬT KHẨU TRÊN FIREBASE & MÃ XEM TRƯỚC (BĂM SHA-256) -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="glass-panel rounded-2xl p-6 space-y-3">
-                <h2 class="font-serif text-lg font-bold text-xmasGold">🔑 Đổi Mật Khẩu Đăng Nhập Admin</h2>
-                <p class="text-xs text-slate-300">Mật khẩu dùng để mở bảng điều khiển quản trị này.</p>
+                <h2 class="font-serif text-lg font-bold text-xmasGold">🔑 Đổi Mật Khẩu Admin Trên Firebase</h2>
+                <p class="text-xs text-slate-300">
+                    Mật khẩu mới sẽ được băm SHA-256 và lưu đồng bộ trên Firebase cho các lần đăng nhập sau.
+                    <span id="adminPasswordStatusText" class="block mt-1 text-xmasLightGold font-medium">Đang kiểm tra trạng thái mật khẩu trên Firebase...</span>
+                </p>
                 <form id="changePasswordForm" class="flex flex-col sm:flex-row gap-2.5">
-                    <input type="password" id="newAdminPasswordInput" required minlength="6" placeholder="Nhập mật khẩu Admin mới (tối thiểu 6 ký tự)..." class="flex-1 px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-sm focus:outline-none focus:border-xmasGold">
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-xmasGold/40 text-xs font-bold text-xmasLightGold transition">
-                        Cập Nhật Mật Khẩu
+                    <input type="password" id="newAdminPasswordInput" required minlength="4" autocomplete="new-password" placeholder="Nhập mật khẩu mới..." class="flex-1 px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-sm focus:outline-none focus:border-xmasGold">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-xmasGold/40 text-xs font-bold text-xmasLightGold transition shrink-0">
+                        Lưu Mật Khẩu Mới
                     </button>
                 </form>
             </div>
 
             <div class="glass-panel rounded-2xl p-6 space-y-3">
-                <h2 class="font-serif text-lg font-bold text-xmasGold">🛡️ Đổi Mã Xem Trước Trang Index</h2>
-                <p class="text-xs text-slate-300">Mã bí mật dùng để mở khóa xem trước khi trang chủ đang đóng cửa.</p>
-                <form id="changePreviewCodeForm" class="flex flex-col sm:flex-row gap-2.5">
-                    <input type="password" id="newPreviewCodeInput" required minlength="6" placeholder="Nhập mã xem trước mới (tối thiểu 6 ký tự)..." class="flex-1 px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-sm focus:outline-none focus:border-xmasGold">
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-xmasGold/40 text-xs font-bold text-xmasLightGold transition">
+                <h2 class="font-serif text-lg font-bold text-xmasGold">🎟️ Cài Mã Xem Trước Trang Index</h2>
+                <p class="text-xs text-slate-300">
+                    Đặt mã bí mật để mở xem trước trang chính khi đang đóng cửa. Mã sẽ được băm SHA-256 trước khi lưu.
+                    <span id="previewCodeStatusText" class="block mt-1 text-xmasLightGold font-medium">Trạng thái: Chưa cài mã xem trước.</span>
+                </p>
+                <form id="setPreviewCodeForm" class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="password" id="newPreviewCodeInput" required minlength="4" autocomplete="off" placeholder="Nhập mã xem trước mới (tối thiểu 4 ký tự)..." class="flex-1 px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-sm focus:outline-none focus:border-xmasGold">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-xs transition shrink-0">
                         Lưu Mã Xem Trước
                     </button>
                 </form>
@@ -386,11 +413,17 @@
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            updatePassword
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
             collection,
             doc,
+            getDoc,
             setDoc,
             updateDoc,
             deleteDoc,
@@ -402,6 +435,8 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'giang-sinh-2026-default';
         const LOCAL_CONFIG_MIRROR_KEY = `xmas2026_site_config_mirror_${appId}`;
+        const ADMIN_UNLOCK_SESSION_KEY = `xmas2026_admin_unlocked_${appId}`;
+        const DEFAULT_ADMIN_PIN_FALLBACK = '123456';
         const fallbackFirebaseConfig = {
             apiKey: "AIzaSyDqeYudubN0uNMzQNaUDuHHNG08si4a8A0",
             authDomain: "giang-sinh-2026.firebaseapp.com",
@@ -416,9 +451,11 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        let adminPasswordHash = '';
+        let defaultAdminHash = '';
+
         let siteConfig = {
-            adminPassword: 'Admin@2026#Noel',
-            previewPasscode: 'GS2026@Secret!',
+            previewPasscodeHash: '',
             forceOpen: false,
             forceClose: false,
             features: {
@@ -433,6 +470,7 @@
             customOrnaments: [],
             customCardThemes: []
         };
+
         try {
             const cached = localStorage.getItem(LOCAL_CONFIG_MIRROR_KEY);
             if (cached) {
@@ -448,7 +486,6 @@
         let allWishes = [];
         let pendingConfirmCallback = null;
         let unsubscribers = [];
-        let isFirebaseReady = false;
 
         function showAdminToast(icon, msg) {
             const el = document.getElementById('adminToast');
@@ -460,7 +497,7 @@
             setTimeout(() => {
                 el.classList.add('hidden');
                 el.classList.remove('flex');
-            }, 3000);
+            }, 3400);
         }
 
         function escapeHtml(str) {
@@ -468,6 +505,139 @@
             const div = document.createElement('div');
             div.textContent = str;
             return div.innerHTML;
+        }
+
+        async function hashPasscodeSha256(plainText) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode((plainText || '').trim());
+            const digest = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(digest))
+                .map((b) => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        function setAdminDashboardUnlocked(unlocked) {
+            const gateEl = document.getElementById('adminPasswordGate');
+            const dashEl = document.getElementById('adminDashboardContent');
+            if (unlocked) {
+                sessionStorage.setItem(ADMIN_UNLOCK_SESSION_KEY, '1');
+                if (gateEl) gateEl.classList.add('hidden');
+                if (dashEl) dashEl.classList.remove('hidden');
+            } else {
+                sessionStorage.removeItem(ADMIN_UNLOCK_SESSION_KEY);
+                if (dashEl) dashEl.classList.add('hidden');
+                if (gateEl) gateEl.classList.remove('hidden');
+            }
+        }
+
+        window.lockAdminDashboard = function () {
+            setAdminDashboardUnlocked(false);
+            const input = document.getElementById('gateAdminPasswordInput');
+            if (input) {
+                input.value = '';
+                setTimeout(() => input.focus(), 50);
+            }
+        };
+
+        function updateAdminPasswordStatusUi() {
+            const statusEl = document.getElementById('adminPasswordStatusText');
+            if (!statusEl) return;
+            if (adminPasswordHash) {
+                statusEl.textContent = 'Trạng thái: Đã lưu mật khẩu băm SHA-256 trên Firebase.';
+            } else {
+                statusEl.textContent = 'Trạng thái: Đang dùng mật khẩu mặc định (chưa ghi đè hash riêng trên Firebase).';
+            }
+        }
+
+        async function loadRemoteAdminPasswordHash() {
+            try {
+                await ensureFirebaseSession();
+                const authDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin_auth');
+                const snap = await getDoc(authDocRef);
+                if (snap.exists() && typeof snap.data().passwordHash === 'string' && snap.data().passwordHash.trim()) {
+                    adminPasswordHash = snap.data().passwordHash.trim().toLowerCase();
+                }
+            } catch (_) {}
+            updateAdminPasswordStatusUi();
+        }
+
+        const gateFormEl = document.getElementById('adminPasswordGateForm');
+        if (gateFormEl) {
+            gateFormEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const inputEl = document.getElementById('gateAdminPasswordInput');
+                const submitBtn = document.getElementById('gateAdminSubmitBtn');
+                const entered = (inputEl ? inputEl.value : '').trim();
+                if (!entered) return;
+
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    if (!defaultAdminHash) {
+                        defaultAdminHash = await hashPasscodeSha256(DEFAULT_ADMIN_PIN_FALLBACK);
+                    }
+                    await loadRemoteAdminPasswordHash();
+                    const expectedHash = adminPasswordHash || defaultAdminHash;
+                    const enteredHash = await hashPasscodeSha256(entered);
+
+                    if (enteredHash === expectedHash) {
+                        if (inputEl) inputEl.value = '';
+                        setAdminDashboardUnlocked(true);
+                        showAdminToast('🔓', 'Đã mở khóa bảng điều khiển Admin!');
+                    } else {
+                        if (inputEl) inputEl.value = '';
+                        showAdminToast('⚠️', 'Mật khẩu không chính xác.');
+                    }
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi xác thực mật khẩu: ' + (err.code || err.message));
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            });
+        }
+
+        const changePasswordFormEl = document.getElementById('changePasswordForm');
+        if (changePasswordFormEl) {
+            changePasswordFormEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const inputEl = document.getElementById('newAdminPasswordInput');
+                const newPwd = (inputEl ? inputEl.value : '').trim();
+                if (newPwd.length < 4) {
+                    showAdminToast('⚠️', 'Mật khẩu mới cần tối thiểu 4 ký tự.');
+                    return;
+                }
+                try {
+                    await ensureFirebaseSession();
+                    const newHash = await hashPasscodeSha256(newPwd);
+                    const authDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin_auth');
+                    await setDoc(authDocRef, {
+                        passwordHash: newHash,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+
+                    if (auth.currentUser && auth.currentUser.email && newPwd.length >= 6) {
+                        try {
+                            await updatePassword(auth.currentUser, newPwd);
+                        } catch (_) {}
+                    }
+
+                    adminPasswordHash = newHash;
+                    updateAdminPasswordStatusUi();
+                    if (inputEl) inputEl.value = '';
+                    showAdminToast('🔑', 'Đã đổi và lưu mật khẩu mới lên Firebase!');
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi lưu mật khẩu lên Firebase: ' + (err.code || err.message));
+                }
+            });
+        }
+
+        function updatePreviewCodeStatusUi() {
+            const statusEl = document.getElementById('previewCodeStatusText');
+            if (!statusEl) return;
+            if (siteConfig.previewPasscodeHash) {
+                statusEl.textContent = 'Trạng thái: Đã cài mã xem trước (đã băm SHA-256).';
+            } else {
+                statusEl.textContent = 'Trạng thái: Chưa cài mã xem trước.';
+            }
         }
 
         function formatVisitTime(timestamp) {
@@ -496,7 +666,6 @@
                 detailEl.textContent = detail ? `(${detail})` : '';
             }
             if (state === 'ok') {
-                isFirebaseReady = true;
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
                 if (retryBtn) retryBtn.classList.add('hidden');
                 if (rulesAlert) rulesAlert.classList.add('hidden');
@@ -504,13 +673,22 @@
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
                 if (retryBtn) retryBtn.classList.add('hidden');
             } else {
-                isFirebaseReady = false;
                 dot.className = 'w-2 h-2 rounded-full bg-rose-400';
                 if (retryBtn) retryBtn.classList.remove('hidden');
                 if (rulesAlert && detail && detail.includes('permission-denied')) {
                     rulesAlert.classList.remove('hidden');
                 }
             }
+        }
+
+        async function ensureFirebaseSession() {
+            if (auth.currentUser) return auth.currentUser;
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                return cred.user;
+            }
+            const cred = await signInAnonymously(auth);
+            return cred.user;
         }
 
         window.openConfirmModal = function (type, payload) {
@@ -539,7 +717,6 @@
                         });
                         showAdminToast('🔄', 'Đã đặt lại toàn bộ bộ đếm và nhật ký truy cập!');
                     } catch (err) {
-                        console.warn('Reset analytics error:', err);
                         showAdminToast('⚠️', 'Không thể đặt lại bộ đếm: ' + (err.code || err.message));
                     }
                 };
@@ -551,7 +728,6 @@
                         await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'wishes', payload.id));
                         showAdminToast('🗑️', 'Đã xóa điều ước!');
                     } catch (err) {
-                        console.warn('Delete wish error:', err);
                         showAdminToast('⚠️', 'Không thể xóa điều ước: ' + (err.code || err.message));
                     }
                 };
@@ -568,40 +744,15 @@
             pendingConfirmCallback = null;
         };
 
-        document.getElementById('confirmModalProceedBtn').addEventListener('click', async () => {
-            const cb = pendingConfirmCallback;
-            window.closeConfirmModal();
-            if (typeof cb === 'function') {
-                await cb();
-            }
-        });
-
-        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const input = document.getElementById('adminPasswordInput');
-            const entered = input.value.trim();
-            const expected = siteConfig.adminPassword || 'Admin@2026#Noel';
-            if (entered === expected) {
-                sessionStorage.setItem('xmas2026_admin_auth', '1');
-                document.getElementById('adminLoginGate').classList.add('hidden');
-                document.getElementById('adminDashboardContent').classList.remove('hidden');
-                input.value = '';
-                showAdminToast('🔓', 'Đăng nhập thành công!');
-            } else {
-                input.value = '';
-                showAdminToast('⚠️', 'Mật khẩu không chính xác!');
-            }
-        });
-
-        window.logoutAdmin = function () {
-            sessionStorage.removeItem('xmas2026_admin_auth');
-            document.getElementById('adminDashboardContent').classList.add('hidden');
-            document.getElementById('adminLoginGate').classList.remove('hidden');
-        };
-
-        if (sessionStorage.getItem('xmas2026_admin_auth') === '1') {
-            document.getElementById('adminLoginGate').classList.add('hidden');
-            document.getElementById('adminDashboardContent').classList.remove('hidden');
+        const confirmProceedBtn = document.getElementById('confirmModalProceedBtn');
+        if (confirmProceedBtn) {
+            confirmProceedBtn.addEventListener('click', async () => {
+                const cb = pendingConfirmCallback;
+                window.closeConfirmModal();
+                if (typeof cb === 'function') {
+                    await cb();
+                }
+            });
         }
 
         function renderCustomOrnaments() {
@@ -740,26 +891,46 @@
         };
 
         async function updateSiteConfig(partial) {
-            siteConfig = {
-                ...siteConfig,
-                ...partial,
+            await ensureFirebaseSession();
+            const cleanConfig = {
+                previewPasscodeHash: partial.previewPasscodeHash !== undefined ? partial.previewPasscodeHash : (siteConfig.previewPasscodeHash || ''),
+                forceOpen: partial.forceOpen !== undefined ? partial.forceOpen : Boolean(siteConfig.forceOpen),
+                forceClose: partial.forceClose !== undefined ? partial.forceClose : Boolean(siteConfig.forceClose),
+                features: partial.features || siteConfig.features,
+                customOrnaments: partial.customOrnaments || siteConfig.customOrnaments || [],
+                customCardThemes: partial.customCardThemes || siteConfig.customCardThemes || [],
                 updatedAt: Date.now()
             };
+            siteConfig = cleanConfig;
+            updatePreviewCodeStatusUi();
             try {
                 localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(siteConfig));
             } catch (_) {}
 
-            if (!auth.currentUser) {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-            }
-
             const ref = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
-            await setDoc(ref, siteConfig, { merge: true });
+            await setDoc(ref, cleanConfig);
             setConnectionUi('ok', 'Đã kết nối & đồng bộ Firebase');
+        }
+
+        const setPreviewCodeFormEl = document.getElementById('setPreviewCodeForm');
+        if (setPreviewCodeFormEl) {
+            setPreviewCodeFormEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const inputEl = document.getElementById('newPreviewCodeInput');
+                const rawCode = (inputEl ? inputEl.value : '').trim();
+                if (rawCode.length < 4) {
+                    showAdminToast('⚠️', 'Mã xem trước cần tối thiểu 4 ký tự!');
+                    return;
+                }
+                try {
+                    const hashed = await hashPasscodeSha256(rawCode);
+                    await updateSiteConfig({ previewPasscodeHash: hashed });
+                    if (inputEl) inputEl.value = '';
+                    showAdminToast('🎟️', 'Đã cập nhật mã xem trước trang Index!');
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi lưu mã xem trước: ' + (err.code || err.message));
+                }
+            });
         }
 
         function syncDoorSwitchUi(isOpen) {
@@ -779,9 +950,12 @@
             }
         }
 
-        document.getElementById('siteDoorOpenCheckbox').addEventListener('change', (e) => {
-            syncDoorSwitchUi(e.target.checked);
-        });
+        const doorCheckboxEl = document.getElementById('siteDoorOpenCheckbox');
+        if (doorCheckboxEl) {
+            doorCheckboxEl.addEventListener('change', (e) => {
+                syncDoorSwitchUi(e.target.checked);
+            });
+        }
 
         window.saveSiteFeatures = async function () {
             try {
@@ -801,67 +975,47 @@
             }
         };
 
-        document.getElementById('addOrnamentForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const emoji = document.getElementById('newOrnEmoji').value.trim();
-            const label = document.getElementById('newOrnLabel').value.trim();
-            if (!emoji || !label) return;
-            try {
-                const updated = [...(siteConfig.customOrnaments || []), { emoji, label }];
-                await updateSiteConfig({ customOrnaments: updated });
-                e.target.reset();
-                showAdminToast('🎄', 'Đã thêm phụ kiện mới lên cây thông!');
-            } catch (err) {
-                showAdminToast('⚠️', 'Lỗi thêm phụ kiện: ' + (err.code || err.message));
-            }
-        });
+        const addOrnamentFormEl = document.getElementById('addOrnamentForm');
+        if (addOrnamentFormEl) {
+            addOrnamentFormEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const emoji = document.getElementById('newOrnEmoji').value.trim();
+                const label = document.getElementById('newOrnLabel').value.trim();
+                if (!emoji || !label) return;
+                try {
+                    const updated = [...(siteConfig.customOrnaments || []), { emoji, label }];
+                    await updateSiteConfig({ customOrnaments: updated });
+                    e.target.reset();
+                    showAdminToast('🎄', 'Đã thêm phụ kiện mới lên cây thông!');
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi thêm phụ kiện: ' + (err.code || err.message));
+                }
+            });
+        }
 
-        document.getElementById('addCardThemeForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const name = document.getElementById('newThemeName').value.trim();
-            const bgStart = document.getElementById('newThemeBgStart').value;
-            const bgEnd = document.getElementById('newThemeBgEnd').value;
-            const borderColor = document.getElementById('newThemeBorder').value;
-            if (!name) return;
-            try {
-                const id = 'custom_' + Date.now();
-                const updated = [
-                    ...(siteConfig.customCardThemes || []),
-                    { id, name, bgStart, bgEnd, borderColor, textColor: '#FFF2CC' }
-                ];
-                await updateSiteConfig({ customCardThemes: updated });
-                e.target.reset();
-                showAdminToast('🎨', 'Đã thêm mẫu thiệp mới!');
-            } catch (err) {
-                showAdminToast('⚠️', 'Lỗi thêm mẫu thiệp: ' + (err.code || err.message));
-            }
-        });
-
-        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const newPwd = document.getElementById('newAdminPasswordInput').value.trim();
-            if (newPwd.length < 6) return;
-            try {
-                await updateSiteConfig({ adminPassword: newPwd });
-                e.target.reset();
-                showAdminToast('🔑', 'Đã cập nhật mật khẩu Admin mới!');
-            } catch (err) {
-                showAdminToast('⚠️', 'Lỗi đổi mật khẩu: ' + (err.code || err.message));
-            }
-        });
-
-        document.getElementById('changePreviewCodeForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const newCode = document.getElementById('newPreviewCodeInput').value.trim();
-            if (newCode.length < 6) return;
-            try {
-                await updateSiteConfig({ previewPasscode: newCode });
-                e.target.reset();
-                showAdminToast('🛡️', 'Đã cập nhật mã xem trước trang Index!');
-            } catch (err) {
-                showAdminToast('⚠️', 'Lỗi đổi mã xem trước: ' + (err.code || err.message));
-            }
-        });
+        const addCardThemeFormEl = document.getElementById('addCardThemeForm');
+        if (addCardThemeFormEl) {
+            addCardThemeFormEl.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('newThemeName').value.trim();
+                const bgStart = document.getElementById('newThemeBgStart').value;
+                const bgEnd = document.getElementById('newThemeBgEnd').value;
+                const borderColor = document.getElementById('newThemeBorder').value;
+                if (!name) return;
+                try {
+                    const id = 'custom_' + Date.now();
+                    const updated = [
+                        ...(siteConfig.customCardThemes || []),
+                        { id, name, bgStart, bgEnd, borderColor, textColor: '#FFF2CC' }
+                    ];
+                    await updateSiteConfig({ customCardThemes: updated });
+                    e.target.reset();
+                    showAdminToast('🎨', 'Đã thêm mẫu thiệp mới!');
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi thêm mẫu thiệp: ' + (err.code || err.message));
+                }
+            });
+        }
 
         function clearSubscribers() {
             unsubscribers.forEach(fn => {
@@ -873,147 +1027,166 @@
         }
 
         window.retryFirebaseConnection = function () {
-            initAdmin();
+            initAdminListeners();
         };
 
-        async function initAdmin() {
+        async function initAdminListeners() {
             clearSubscribers();
             setConnectionUi('loading', 'Đang kết nối Firebase...');
+
             try {
-                if (!auth.currentUser) {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
+                await ensureFirebaseSession();
+            } catch (authErr) {
+                const code = authErr && authErr.code ? authErr.code : 'auth-error';
+                const msg = authErr && authErr.message ? authErr.message : '';
+                setConnectionUi('error', 'Lỗi xác thực Firebase', `${code}: ${msg}`);
+                return;
+            }
+
+            const handleListenerError = (err) => {
+                const code = err && err.code ? err.code : 'unknown-error';
+                const msg = err && err.message ? err.message : '';
+                if (code === 'permission-denied') {
+                    setConnectionUi('error', 'Thiếu quyền Firestore', `${code}: cập nhật Firestore Rules`);
+                } else {
+                    setConnectionUi('error', 'Lỗi đồng bộ Firestore', msg || code);
+                }
+            };
+
+            setConnectionUi('ok', 'Đã kết nối Firebase Firestore');
+
+            const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
+            unsubscribers.push(onSnapshot(summaryRef, (snap) => {
+                const data = snap.exists() ? snap.data() : {};
+                document.getElementById('statTotalViews').textContent = Number(data.totalPageViews || 0).toLocaleString('vi-VN');
+                document.getElementById('statUniqueVisitors').textContent = Number(data.uniqueVisitors || 0).toLocaleString('vi-VN');
+                document.getElementById('statTotalSessions').textContent = Number(data.totalSessions || 0).toLocaleString('vi-VN');
+            }, handleListenerError));
+
+            const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
+            unsubscribers.push(onSnapshot(visitorLogsCol, (snap) => {
+                const logs = [];
+                snap.forEach(d => logs.push({ id: d.id, ...d.data() }));
+                logs.sort((a, b) => (b.visitedAt || 0) - (a.visitedAt || 0));
+
+                const countBadge = document.getElementById('visitorLogsCountBadge');
+                if (countBadge) {
+                    countBadge.textContent = `${logs.length.toLocaleString('vi-VN')} lượt đã ghi tên`;
+                }
+
+                const tbody = document.getElementById('visitorLogsBody');
+                if (!tbody) return;
+                if (logs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="py-4 px-3 text-center text-slate-400">Chưa có khách nào nhập tên khi truy cập trang web.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = logs.slice(0, 50).map(item => {
+                    const timeText = formatVisitTime(item.visitedAt);
+                    const dateText = item.date || (item.visitedAt ? new Date(Number(item.visitedAt)).toISOString().slice(0, 10) : '—');
+                    return `
+                        <tr class="hover:bg-white/5">
+                            <td class="py-2.5 px-3 font-semibold text-xmasGold">${escapeHtml(item.name || 'Khách ẩn danh')}</td>
+                            <td class="py-2.5 px-3 text-slate-100">${escapeHtml(timeText)}</td>
+                            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(dateText)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }, handleListenerError));
+
+            const dailyCol = collection(db, 'artifacts', appId, 'public', 'data', 'analytics_daily');
+            unsubscribers.push(onSnapshot(dailyCol, (snap) => {
+                const rows = [];
+                snap.forEach(d => rows.push(d.data()));
+                rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                const tbody = document.getElementById('dailyAnalyticsBody');
+                if (rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = rows.slice(0, 14).map(r => `
+                    <tr class="hover:bg-white/5">
+                        <td class="py-2.5 px-3 font-medium text-xmasLightGold">${escapeHtml(r.date)}</td>
+                        <td class="py-2.5 px-3">${Number(r.pageViews || 0).toLocaleString('vi-VN')}</td>
+                        <td class="py-2.5 px-3">${Number(r.sessions || 0).toLocaleString('vi-VN')}</td>
+                        <td class="py-2.5 px-3">${Number(r.uniqueVisitors || 0).toLocaleString('vi-VN')}</td>
+                    </tr>
+                `).join('');
+            }, handleListenerError));
+
+            const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
+            unsubscribers.push(onSnapshot(siteConfigRef, async (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    siteConfig = {
+                        ...siteConfig,
+                        ...data,
+                        features: {
+                            ...(siteConfig.features || {}),
+                            ...(data.features || {})
+                        }
+                    };
+                    delete siteConfig.adminPassword;
+                    delete siteConfig.previewPasscode;
+                    updatePreviewCodeStatusUi();
+                    try {
+                        localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(siteConfig));
+                    } catch (_) {}
+                    const features = siteConfig.features || {};
+                    document.querySelectorAll('.feature-checkbox').forEach(cb => {
+                        cb.checked = features[cb.dataset.feature] !== false;
+                    });
+                    const doorCheckbox = document.getElementById('siteDoorOpenCheckbox');
+                    if (doorCheckbox) {
+                        const isOpen = (typeof siteConfig.forceClose === 'boolean' || typeof siteConfig.forceOpen === 'boolean')
+                            ? (siteConfig.forceClose === true ? false : siteConfig.forceOpen === true)
+                            : false;
+                        syncDoorSwitchUi(isOpen);
+                    }
+                    renderCustomOrnaments();
+                    renderCustomCardThemes();
+                } else {
+                    try {
+                        await setDoc(siteConfigRef, { ...siteConfig, updatedAt: Date.now() });
+                    } catch (initDocErr) {
+                        handleListenerError(initDocErr);
                     }
                 }
-                setConnectionUi('ok', 'Đã kết nối Firebase Firestore');
+            }, handleListenerError));
 
-                const handleListenerError = (err) => {
-                    const code = err && err.code ? err.code : 'unknown-error';
-                    const msg = err && err.message ? err.message : '';
-                    console.warn('Firestore listener notice:', code, msg);
-                    if (code === 'permission-denied') {
-                        setConnectionUi('error', 'Thiếu quyền Firestore', `${code}: kiểm tra Rules & Anonymous Auth`);
-                        showAdminToast('🔐', 'Firestore báo permission-denied. Hãy bật Anonymous Auth hoặc cập nhật Firestore Rules!');
-                    } else {
-                        setConnectionUi('error', 'Lỗi đồng bộ Firestore', msg || code);
-                    }
-                };
+            const adminAuthRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin_auth');
+            unsubscribers.push(onSnapshot(adminAuthRef, (snap) => {
+                if (snap.exists() && typeof snap.data().passwordHash === 'string' && snap.data().passwordHash.trim()) {
+                    adminPasswordHash = snap.data().passwordHash.trim().toLowerCase();
+                } else {
+                    adminPasswordHash = '';
+                }
+                updateAdminPasswordStatusUi();
+            }, handleListenerError));
 
-                const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
-                unsubscribers.push(onSnapshot(summaryRef, (snap) => {
-                    const data = snap.exists() ? snap.data() : {};
-                    document.getElementById('statTotalViews').textContent = Number(data.totalPageViews || 0).toLocaleString('vi-VN');
-                    document.getElementById('statUniqueVisitors').textContent = Number(data.uniqueVisitors || 0).toLocaleString('vi-VN');
-                    document.getElementById('statTotalSessions').textContent = Number(data.totalSessions || 0).toLocaleString('vi-VN');
-                }, handleListenerError));
-
-                const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
-                unsubscribers.push(onSnapshot(visitorLogsCol, (snap) => {
-                    const logs = [];
-                    snap.forEach(d => logs.push({ id: d.id, ...d.data() }));
-                    logs.sort((a, b) => (b.visitedAt || 0) - (a.visitedAt || 0));
-
-                    const countBadge = document.getElementById('visitorLogsCountBadge');
-                    if (countBadge) {
-                        countBadge.textContent = `${logs.length.toLocaleString('vi-VN')} lượt đã ghi tên`;
-                    }
-
-                    const tbody = document.getElementById('visitorLogsBody');
-                    if (!tbody) return;
-                    if (logs.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="3" class="py-4 px-3 text-center text-slate-400">Chưa có khách nào nhập tên khi truy cập trang web.</td></tr>';
-                        return;
-                    }
-                    tbody.innerHTML = logs.slice(0, 50).map(item => {
-                        const timeText = formatVisitTime(item.visitedAt);
-                        const dateText = item.date || (item.visitedAt ? new Date(Number(item.visitedAt)).toISOString().slice(0, 10) : '—');
-                        return `
-                            <tr class="hover:bg-white/5">
-                                <td class="py-2.5 px-3 font-semibold text-xmasGold">${escapeHtml(item.name || 'Khách ẩn danh')}</td>
-                                <td class="py-2.5 px-3 text-slate-100">${escapeHtml(timeText)}</td>
-                                <td class="py-2.5 px-3 text-slate-300">${escapeHtml(dateText)}</td>
-                            </tr>
-                        `;
-                    }).join('');
-                }, handleListenerError));
-
-                const dailyCol = collection(db, 'artifacts', appId, 'public', 'data', 'analytics_daily');
-                unsubscribers.push(onSnapshot(dailyCol, (snap) => {
-                    const rows = [];
-                    snap.forEach(d => rows.push(d.data()));
-                    rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                    const tbody = document.getElementById('dailyAnalyticsBody');
-                    if (rows.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">Chưa có dữ liệu truy cập theo ngày.</td></tr>';
-                        return;
-                    }
-                    tbody.innerHTML = rows.slice(0, 14).map(r => `
-                        <tr class="hover:bg-white/5">
-                            <td class="py-2.5 px-3 font-medium text-xmasLightGold">${escapeHtml(r.date)}</td>
-                            <td class="py-2.5 px-3">${Number(r.pageViews || 0).toLocaleString('vi-VN')}</td>
-                            <td class="py-2.5 px-3">${Number(r.sessions || 0).toLocaleString('vi-VN')}</td>
-                            <td class="py-2.5 px-3">${Number(r.uniqueVisitors || 0).toLocaleString('vi-VN')}</td>
-                        </tr>
-                    `).join('');
-                }, handleListenerError));
-
-                const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
-                unsubscribers.push(onSnapshot(siteConfigRef, async (snap) => {
-                    if (snap.exists()) {
-                        siteConfig = {
-                            ...siteConfig,
-                            ...snap.data(),
-                            features: {
-                                ...(siteConfig.features || {}),
-                                ...(snap.data().features || {})
-                            }
-                        };
-                        try {
-                            localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(siteConfig));
-                        } catch (_) {}
-                        const features = siteConfig.features || {};
-                        document.querySelectorAll('.feature-checkbox').forEach(cb => {
-                            cb.checked = features[cb.dataset.feature] !== false;
-                        });
-                        const doorCheckbox = document.getElementById('siteDoorOpenCheckbox');
-                        if (doorCheckbox) {
-                            const isOpen = (typeof siteConfig.forceClose === 'boolean' || typeof siteConfig.forceOpen === 'boolean')
-                                ? (siteConfig.forceClose === true ? false : siteConfig.forceOpen === true)
-                                : false;
-                            syncDoorSwitchUi(isOpen);
-                        }
-                        renderCustomOrnaments();
-                        renderCustomCardThemes();
-                    } else {
-                        try {
-                            await setDoc(siteConfigRef, { ...siteConfig, updatedAt: Date.now() }, { merge: true });
-                        } catch (initDocErr) {
-                            handleListenerError(initDocErr);
-                        }
-                    }
-                }, handleListenerError));
-
-                const wishesCol = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
-                unsubscribers.push(onSnapshot(wishesCol, (snap) => {
-                    allWishes = [];
-                    snap.forEach(d => allWishes.push({ id: d.id, ...d.data() }));
-                    document.getElementById('statTotalWishes').textContent = allWishes.length.toLocaleString('vi-VN');
-                    renderAdminWishes();
-                }, handleListenerError));
-            } catch (err) {
-                const code = err && err.code ? err.code : 'init-error';
-                const msg = err && err.message ? err.message : 'Không thể khởi tạo Firebase';
-                console.warn('Firebase init notice:', err);
-                setConnectionUi('error', 'Lỗi kết nối Firebase', `${code}: ${msg}`);
-            }
+            const wishesCol = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
+            unsubscribers.push(onSnapshot(wishesCol, (snap) => {
+                allWishes = [];
+                snap.forEach(d => allWishes.push({ id: d.id, ...d.data() }));
+                document.getElementById('statTotalWishes').textContent = allWishes.length.toLocaleString('vi-VN');
+                renderAdminWishes();
+            }, handleListenerError));
         }
+
+        (async () => {
+            defaultAdminHash = await hashPasscodeSha256(DEFAULT_ADMIN_PIN_FALLBACK);
+            if (sessionStorage.getItem(ADMIN_UNLOCK_SESSION_KEY) === '1') {
+                setAdminDashboardUnlocked(true);
+            } else {
+                setAdminDashboardUnlocked(false);
+            }
+            updateAdminPasswordStatusUi();
+        })();
 
         renderCustomOrnaments();
         renderCustomCardThemes();
+        updatePreviewCodeStatusUi();
         syncDoorSwitchUi(false);
-        initAdmin();
+        initAdminListeners();
     </script>
 </body>
 </html>
