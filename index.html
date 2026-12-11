@@ -285,7 +285,6 @@
             </nav>
 
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Hiển thị tên người truy cập & nút đổi tên -->
                 <div id="visitorGreetingPill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-xmasDeepBlue/90 border border-xmasGold/40 text-xs text-xmasLightGold">
                     <span>👋</span>
                     <span>Chào <strong id="visitorDisplayName" class="text-xmasGold font-semibold">Bạn</strong></span>
@@ -357,17 +356,6 @@
                     <p class="text-xs sm:text-sm text-xmasLightGold/90 max-w-xl mx-auto leading-relaxed">
                         Ánh sao đêm Giáng Sinh đã bừng sáng! Cây thông của bạn đang rực rỡ nhất và một điều ước kỳ diệu đang chờ được gửi gắm.
                     </p>
-                    <button type="button" onclick="triggerSpecialZeroMoment()" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-xmasGold text-xmasNavy font-bold text-xs sm:text-sm hover:bg-amber-300 transition shadow-lg">
-                        <span>🌟</span>
-                        <span>Mở Bất Ngờ Đêm Giáng Sinh</span>
-                    </button>
-                </div>
-
-                <div id="previewZeroMomentWrap" class="mt-4">
-                    <button type="button" onclick="triggerSpecialZeroMoment()" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-xmasGold text-xmasNavy font-bold text-xs sm:text-sm hover:bg-amber-300 transition shadow-lg">
-                        <span>🌟</span>
-                        <span>Mở Bất Ngờ Đêm Giáng Sinh</span>
-                    </button>
                 </div>
             </div>
         </section>
@@ -935,10 +923,10 @@
     </div>
 
     <!-- Modal Đặc Biệt Khi Đếm Ngược Về 0 -->
-    <div id="zeroSpecialModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div id="zeroSpecialModal" onclick="if (event.target === this) closeZeroSpecialModal();" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <div class="glass-navy max-w-lg w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold space-y-5">
-            <button type="button" onclick="closeZeroSpecialModal()" class="absolute top-4 right-4 text-slate-300 hover:text-white p-1" aria-label="Đóng điều đặc biệt">
-                <i data-lucide="x" class="w-6 h-6"></i>
+            <button type="button" id="closeZeroSpecialBtn" onclick="closeZeroSpecialModal()" class="absolute top-4 right-4 z-10 text-slate-300 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Đóng điều đặc biệt">
+                <i data-lucide="x" class="w-6 h-6 pointer-events-none"></i>
             </button>
             <div class="text-6xl animate-float">🌟🎄✨</div>
             <div class="space-y-1">
@@ -1009,9 +997,7 @@
             const modal = document.getElementById('visitorNameModal');
             const input = document.getElementById('visitorNameInput');
             if (!modal) return;
-            if (input) {
-                input.value = getStoredVisitorName();
-            }
+            if (input) input.value = getStoredVisitorName();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.classList.add('overflow-hidden');
@@ -1054,9 +1040,7 @@
                     const input = document.getElementById('visitorNameInput');
                     const name = (input ? input.value : '').trim();
                     if (!name) {
-                        if (typeof showToast === 'function') {
-                            showToast('⚠️', 'Vui lòng nhập tên của bạn trước khi tiếp tục nhé!');
-                        }
+                        showToast('⚠️', 'Vui lòng nhập tên của bạn trước khi tiếp tục nhé!');
                         return;
                     }
                     sessionStorage.setItem(VISITOR_NAME_STORAGE_KEY, name);
@@ -1067,12 +1051,8 @@
                     if (typeof window.logVisitorNameVisit === 'function') {
                         await window.logVisitorNameVisit(name);
                     }
-                    if (typeof initAutoPlayMusic === 'function') {
-                        initAutoPlayMusic();
-                    }
-                    if (typeof showToast === 'function') {
-                        showToast('🎄', `Chào mừng ${name} đến với Giáng Sinh 2026!`);
-                    }
+                    initAutoPlayMusic();
+                    showToast('🎄', `Chào mừng ${name} đến với Giáng Sinh 2026!`);
                 });
             }
 
@@ -1159,9 +1139,7 @@
         let isMusicPlaying = false;
         let chimeCtx = null;
 
-        const NOTES = {
-            C5: 523.25, E5: 659.25, G5: 783.99, A5: 880.00
-        };
+        const NOTES = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880.00 };
 
         function getAudioPlayer() {
             const audioEl = document.getElementById('bgMusicPlayer');
@@ -1177,7 +1155,6 @@
                 showToast('🎵', 'Hãy cập nhật link hoặc dữ liệu .mp3 vào DEFAULT_MP3_URL nhé!');
                 return;
             }
-
             audioEl.volume = 0.7;
             if (audioEl.paused) {
                 audioEl.play().then(() => {
@@ -1209,7 +1186,6 @@
         function initAutoPlayMusic() {
             const audioEl = getAudioPlayer();
             if (!audioEl || !audioEl.src) return;
-
             audioEl.volume = 0.7;
 
             const tryPlay = () => {
@@ -1228,10 +1204,7 @@
                 });
             };
 
-            const resumeOnGesture = () => {
-                tryPlay();
-            };
-
+            const resumeOnGesture = () => tryPlay();
             const cleanupGestureListeners = () => {
                 document.removeEventListener('pointerdown', resumeOnGesture);
                 document.removeEventListener('click', resumeOnGesture);
@@ -1241,7 +1214,6 @@
             };
 
             tryPlay();
-
             document.addEventListener('pointerdown', resumeOnGesture, { passive: true });
             document.addEventListener('click', resumeOnGesture);
             document.addEventListener('touchstart', resumeOnGesture, { passive: true });
@@ -1257,29 +1229,24 @@
                     chimeCtx = new AudioContextClass();
                 }
                 if (chimeCtx.state === 'suspended') chimeCtx.resume();
-
                 const now = chimeCtx.currentTime;
                 const osc = chimeCtx.createOscillator();
                 const gainNode = chimeCtx.createGain();
-
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(freq, now);
                 gainNode.gain.setValueAtTime(0.001, now);
                 gainNode.gain.linearRampToValueAtTime(0.1, now + 0.02);
                 gainNode.gain.exponentialRampToValueAtTime(0.0008, now + duration * 1.2);
-
                 osc.connect(gainNode);
                 gainNode.connect(chimeCtx.destination);
                 osc.start(now);
                 osc.stop(now + duration * 1.25);
-            } catch (e) {}
+            } catch (_) {}
         }
 
         const XMAS_RELEASE_DATE = new Date(2026, 11, 24, 0, 0, 0);
         const RELEASE_DAYS_BEFORE = 7;
-        const RELEASE_OPEN_DATE = new Date(
-            XMAS_RELEASE_DATE.getTime() - RELEASE_DAYS_BEFORE * 24 * 60 * 60 * 1000
-        );
+        const RELEASE_OPEN_DATE = new Date(XMAS_RELEASE_DATE.getTime() - RELEASE_DAYS_BEFORE * 24 * 60 * 60 * 1000);
         const PREVIEW_BYPASS_KEY = 'xmas2026_preview_unlocked';
         let adminForceOpen = false;
         let adminForceClose = false;
@@ -1289,9 +1256,7 @@
             const encoder = new TextEncoder();
             const data = encoder.encode((plainText || '').trim());
             const digest = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(digest))
-                .map((b) => b.toString(16).padStart(2, '0'))
-                .join('');
+            return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
         }
 
         function setConfiguredPreviewHash(hashValue) {
@@ -1300,41 +1265,50 @@
         window.setConfiguredPreviewHash = setConfiguredPreviewHash;
 
         function isReleasedNow() {
+            const timeReached = new Date() >= RELEASE_OPEN_DATE;
+            if (timeReached) {
+                return true;
+            }
             if (adminForceClose === true) {
                 return sessionStorage.getItem(PREVIEW_BYPASS_KEY) === 'admin_lock_override';
             }
-            if (sessionStorage.getItem(PREVIEW_BYPASS_KEY) === '1') {
-                return true;
-            }
-            if (adminForceOpen === true) {
-                return true;
-            }
-            return new Date() >= RELEASE_OPEN_DATE;
+            if (sessionStorage.getItem(PREVIEW_BYPASS_KEY) === '1') return true;
+            if (adminForceOpen === true) return true;
+            return false;
         }
 
         function setAdminGateState(forceOpen, forceClose) {
+            const wasOpen = isReleasedNow();
             const wasClosed = adminForceClose;
-            adminForceOpen = forceOpen === true;
-            adminForceClose = forceClose === true;
+            if (new Date() >= RELEASE_OPEN_DATE) {
+                adminForceOpen = true;
+                adminForceClose = false;
+            } else {
+                adminForceOpen = forceOpen === true;
+                adminForceClose = forceClose === true;
+            }
             if (adminForceClose && !wasClosed) {
                 sessionStorage.removeItem(PREVIEW_BYPASS_KEY);
             }
             updateReleaseGate();
+            const nowOpen = isReleasedNow();
+            if (!wasOpen && nowOpen && typeof window.syncVisitorGateAfterRelease === 'function') {
+                window.syncVisitorGateAfterRelease();
+            }
         }
         window.setAdminGateState = setAdminGateState;
 
         function updateReleaseGate() {
             const overlay = document.getElementById('releaseGateOverlay');
             if (!overlay) return;
-
             const badgeEl = document.getElementById('releaseBadgeText');
             const labelEl = document.getElementById('releaseTargetLabel');
             const descEl = document.getElementById('releaseDescriptionText');
 
             if (adminForceClose) {
-                if (badgeEl) badgeEl.textContent = '🔒 Tạm Đóng Cửa • Đang Bảo Trì / Tạm Khóa';
-                if (labelEl) labelEl.textContent = 'Trang web đang tạm đóng cửa theo cấu hình từ Admin';
-                if (descEl) descEl.textContent = 'Quản trị viên đã tạm khóa trang web. Bạn vẫn có thể dùng mã xem trước nếu là chủ trang.';
+                if (badgeEl) badgeEl.textContent = '🔒 Trang Web Đang Khóa';
+                if (labelEl) labelEl.textContent = 'Trang web hiện đang hoàn thiện';
+                if (descEl) descEl.textContent = 'Hãy quay lại vào ngày 17/12/2026 để trải nghiệm nha! Cảm ơn rất nhiều!!';
             } else {
                 if (badgeEl) badgeEl.textContent = '⏳ Sắp Ra Mắt • 1 Tuần Trước Giáng Sinh';
                 if (labelEl) labelEl.textContent = 'Chính thức mở cửa vào 00:00 ngày 17/12/2026';
@@ -1346,9 +1320,7 @@
                 overlay.classList.remove('flex');
                 const visitorModal = document.getElementById('visitorNameModal');
                 const visitorHidden = !visitorModal || visitorModal.classList.contains('hidden');
-                if (visitorHidden) {
-                    document.body.classList.remove('overflow-hidden');
-                }
+                if (visitorHidden) document.body.classList.remove('overflow-hidden');
                 return;
             }
 
@@ -1357,15 +1329,10 @@
             document.body.classList.add('overflow-hidden');
 
             const remaining = Math.max(0, RELEASE_OPEN_DATE - new Date());
-            const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
-            const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
-            const m = Math.floor((remaining / 1000 / 60) % 60);
-            const s = Math.floor((remaining / 1000) % 60);
-
-            document.getElementById('relDays').textContent = String(d).padStart(2, '0');
-            document.getElementById('relHours').textContent = String(h).padStart(2, '0');
-            document.getElementById('relMinutes').textContent = String(m).padStart(2, '0');
-            document.getElementById('relSeconds').textContent = String(s).padStart(2, '0');
+            document.getElementById('relDays').textContent = String(Math.floor(remaining / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById('relHours').textContent = String(Math.floor((remaining / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+            document.getElementById('relMinutes').textContent = String(Math.floor((remaining / 1000 / 60) % 60)).padStart(2, '0');
+            document.getElementById('relSeconds').textContent = String(Math.floor((remaining / 1000) % 60)).padStart(2, '0');
         }
         window.updateReleaseGate = updateReleaseGate;
 
@@ -1381,27 +1348,18 @@
                 if (!configuredPreviewHash && typeof window.fetchLatestSiteConfig === 'function') {
                     await window.fetchLatestSiteConfig();
                 }
-
                 if (!configuredPreviewHash) {
                     if (input) input.value = '';
                     showToast('⚠️', 'Chưa cài mã xem trước trên trang Admin.');
                     return;
                 }
-
                 const enteredHash = await hashPreviewCodeSha256(entered);
                 if (enteredHash === configuredPreviewHash) {
-                    sessionStorage.setItem(
-                        PREVIEW_BYPASS_KEY,
-                        adminForceClose === true ? 'admin_lock_override' : '1'
-                    );
+                    sessionStorage.setItem(PREVIEW_BYPASS_KEY, adminForceClose === true ? 'admin_lock_override' : '1');
                     if (input) input.value = '';
                     updateReleaseGate();
-                    if (typeof window.syncVisitorGateAfterRelease === 'function') {
-                        window.syncVisitorGateAfterRelease();
-                    }
-                    if (typeof initAutoPlayMusic === 'function') {
-                        initAutoPlayMusic();
-                    }
+                    syncVisitorGateAfterRelease();
+                    initAutoPlayMusic();
                     showToast('🔓', 'Đã mở chế độ xem trước thành công!');
                 } else {
                     if (input) input.value = '';
@@ -1423,19 +1381,22 @@
             if (hasTriggeredZeroSpecial) return;
             hasTriggeredZeroSpecial = true;
 
-            if (typeof lightsOn !== 'undefined' && !lightsOn) {
-                toggleTreeLights();
-            }
-            if (typeof autoDecorateTree === 'function') {
-                autoDecorateTree();
+            if (typeof adminForceClose !== 'undefined' && adminForceClose) {
+                adminForceClose = false;
+                adminForceOpen = true;
+                updateReleaseGate();
+                if (typeof window.syncVisitorGateAfterRelease === 'function') {
+                    window.syncVisitorGateAfterRelease();
+                }
             }
 
+            if (typeof lightsOn !== 'undefined' && !lightsOn) toggleTreeLights();
+            if (typeof autoDecorateTree === 'function') autoDecorateTree();
             const modal = document.getElementById('zeroSpecialModal');
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
-
             playMusicBoxTone(NOTES.C5, 0.25);
             setTimeout(() => playMusicBoxTone(NOTES.E5, 0.25), 140);
             setTimeout(() => playMusicBoxTone(NOTES.G5, 0.35), 280);
@@ -1448,6 +1409,25 @@
                 modal.classList.remove('flex');
             }
         }
+        window.closeZeroSpecialModal = closeZeroSpecialModal;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const closeBtn = document.getElementById('closeZeroSpecialBtn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeZeroSpecialModal();
+                });
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeZeroSpecialModal();
+                closeGiftModal();
+            }
+        });
 
         function updateCountdown() {
             const now = new Date();
@@ -1467,19 +1447,13 @@
             }
 
             if (zeroBanner) zeroBanner.classList.add('hidden');
-
             const target = diff > 0 ? xmasEve2026 : new Date(now.getFullYear() + 1, 11, 24, 0, 0, 0);
             const remaining = target - now;
 
-            const d = Math.floor(remaining / (1000 * 60 * 60 * 24));
-            const h = Math.floor((remaining / (1000 * 60 * 60)) % 24);
-            const m = Math.floor((remaining / 1000 / 60) % 60);
-            const s = Math.floor((remaining / 1000) % 60);
-
-            document.getElementById('days').textContent = String(d).padStart(2, '0');
-            document.getElementById('hours').textContent = String(h).padStart(2, '0');
-            document.getElementById('minutes').textContent = String(m).padStart(2, '0');
-            document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+            document.getElementById('days').textContent = String(Math.floor(remaining / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById('hours').textContent = String(Math.floor((remaining / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(Math.floor((remaining / 1000 / 60) % 60)).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(Math.floor((remaining / 1000) % 60)).padStart(2, '0');
         }
         setInterval(updateCountdown, 1000);
         updateCountdown();
@@ -1493,20 +1467,9 @@
         let starStyleIndex = 0;
 
         const TREE_STYLES = {
-            classic: {
-                label: 'Xanh Truyền Thống',
-                grad1Start: '#196F3D',
-                grad1End: '#09331E',
-                grad2Start: '#229954',
-                grad2End: '#0D472A',
-                overlayHtml: ''
-            },
+            classic: { label: 'Xanh Truyền Thống', grad1Start: '#196F3D', grad1End: '#09331E', grad2Start: '#229954', grad2End: '#0D472A', overlayHtml: '' },
             snow: {
-                label: 'Phủ Tuyết Trắng',
-                grad1Start: '#2C5E4F',
-                grad1End: '#122B24',
-                grad2Start: '#3B7A67',
-                grad2End: '#193B31',
+                label: 'Phủ Tuyết Trắng', grad1Start: '#2C5E4F', grad1End: '#122B24', grad2Start: '#3B7A67', grad2End: '#193B31',
                 overlayHtml: `
                     <path d="M200 48 L166 108 Q183 118 200 106 Q217 118 234 108 Z" fill="#F8FAFC" opacity="0.92"/>
                     <path d="M200 115 L154 186 Q177 200 200 184 Q223 200 246 186 Z" fill="#F8FAFC" opacity="0.92"/>
@@ -1514,11 +1477,7 @@
                 `
             },
             gold: {
-                label: 'Ánh Kim Hoàng Gia',
-                grad1Start: '#785214',
-                grad1End: '#2E1C03',
-                grad2Start: '#A6721C',
-                grad2End: '#3D2605',
+                label: 'Ánh Kim Hoàng Gia', grad1Start: '#785214', grad1End: '#2E1C03', grad2Start: '#A6721C', grad2End: '#3D2605',
                 overlayHtml: `
                     <path d="M146 146 Q200 176 254 146" fill="none" stroke="#FFF2CC" stroke-width="2.5" opacity="0.7"/>
                     <path d="M112 236 Q200 276 288 236" fill="none" stroke="#FFF2CC" stroke-width="2.5" opacity="0.7"/>
@@ -1526,11 +1485,7 @@
                 `
             },
             berry: {
-                label: 'Đỏ Mâm Xôi',
-                grad1Start: '#7A1C2C',
-                grad1End: '#2E070E',
-                grad2Start: '#9E2438',
-                grad2End: '#420A14',
+                label: 'Đỏ Mâm Xôi', grad1Start: '#7A1C2C', grad1End: '#2E070E', grad2Start: '#9E2438', grad2End: '#420A14',
                 overlayHtml: `
                     <circle cx="160" cy="158" r="5.5" fill="#FF8FA3" opacity="0.85"/>
                     <circle cx="238" cy="164" r="5.5" fill="#FF8FA3" opacity="0.85"/>
@@ -1545,7 +1500,6 @@
         function setTreeStyle(styleKey) {
             const style = TREE_STYLES[styleKey] || TREE_STYLES.classic;
             currentTreeStyle = styleKey in TREE_STYLES ? styleKey : 'classic';
-
             const grad1 = document.getElementById('treeGrad1');
             const grad2 = document.getElementById('treeGrad2');
             if (grad1 && grad1.children.length >= 2) {
@@ -1556,11 +1510,8 @@
                 grad2.children[0].setAttribute('stop-color', style.grad2Start);
                 grad2.children[1].setAttribute('stop-color', style.grad2End);
             }
-
             const overlayEl = document.getElementById('treeStyleOverlay');
-            if (overlayEl) {
-                overlayEl.innerHTML = style.overlayHtml;
-            }
+            if (overlayEl) overlayEl.innerHTML = style.overlayHtml;
 
             document.querySelectorAll('.tree-style-btn').forEach((btn) => {
                 btn.classList.remove('border-2', 'border-xmasGold');
@@ -1571,7 +1522,6 @@
                 activeBtn.classList.remove('border', 'border-white/15');
                 activeBtn.classList.add('border-2', 'border-xmasGold');
             }
-
             playMusicBoxTone(NOTES.E5, 0.16);
             showToast('🌲', `Đã chuyển sang phong cách ${style.label}!`);
         }
@@ -1616,7 +1566,6 @@
             const clampedY = Math.max(85, Math.min(375, svgY));
             const halfWidthAtY = ((clampedY - 48) / (378 - 48)) * 125;
             const clampedX = Math.max(200 - halfWidthAtY, Math.min(200 + halfWidthAtY, svgX));
-
             const layer = document.getElementById('customOrnamentsLayer');
             const textEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             textEl.setAttribute('x', clampedX);
@@ -1627,24 +1576,21 @@
             textEl.style.cursor = 'pointer';
             textEl.style.userSelect = 'none';
             textEl.textContent = emoji;
-
             textEl.addEventListener('click', (e) => {
                 e.stopPropagation();
                 textEl.remove();
                 updateOrnamentCounter();
             });
-
             layer.appendChild(textEl);
             updateOrnamentCounter();
             playMusicBoxTone(NOTES.G5, 0.14);
         }
 
         document.getElementById('christmasTreeSvg').addEventListener('click', function (e) {
-            const svg = this;
-            const pt = svg.createSVGPoint();
+            const pt = this.createSVGPoint();
             pt.x = e.clientX;
             pt.y = e.clientY;
-            const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+            const svgP = pt.matrixTransform(this.getScreenCTM().inverse());
             placeOrnamentAtSvgCoords(svgP.x, svgP.y, selectedOrnament);
         });
 
@@ -1655,9 +1601,7 @@
         }
         window.handleDragStart = handleDragStart;
 
-        function handleDragOver(e) {
-            e.preventDefault();
-        }
+        function handleDragOver(e) { e.preventDefault(); }
         function handleDropOnTree(e) {
             e.preventDefault();
             const svg = document.getElementById('christmasTreeSvg');
@@ -1693,16 +1637,13 @@
         function cycleGarlandStyle() {
             garlandStyleIndex = (garlandStyleIndex + 1) % GARLAND_STYLES.length;
             const style = GARLAND_STYLES[garlandStyleIndex];
-            const paths = document.querySelectorAll('#treeGarlandLayer path');
-            paths.forEach((p) => {
+            document.querySelectorAll('#treeGarlandLayer path').forEach((p) => {
                 p.setAttribute('stroke', style.stroke);
                 p.setAttribute('stroke-dasharray', style.dash);
             });
             const labelEl = document.getElementById('garlandStyleLabel');
             if (labelEl) labelEl.textContent = style.label;
-            if (!garlandVisible) {
-                toggleGarland();
-            }
+            if (!garlandVisible) toggleGarland();
             playMusicBoxTone(NOTES.G5, 0.16);
             showToast('🎀', `Đã đổi sang ${style.label}!`);
         }
@@ -1723,8 +1664,7 @@
                 const randY = Math.random() * 265 + 95;
                 const maxSpread = ((randY - 48) / (378 - 48)) * 115;
                 const randX = 200 + (Math.random() * 2 - 1) * maxSpread;
-                const randEmoji = emojis[Math.floor(Math.random() * emojis.length)];
-                placeOrnamentAtSvgCoords(randX, randY, randEmoji);
+                placeOrnamentAtSvgCoords(randX, randY, emojis[Math.floor(Math.random() * emojis.length)]);
             }
             showToast('🎄', 'Đã trang trí thêm các phụ kiện lấp lánh!');
         }
@@ -1736,26 +1676,10 @@
         }
 
         const GIFT_MESSAGES = [
-            {
-                emoji: '🕊️',
-                title: 'Hộp Quà Bình An',
-                text: 'Chúc bạn và gia đình một mùa Giáng Sinh 2026 thật bình yên, tâm hồn thư thái và luôn được che chở bởi những điều ấm áp nhất.'
-            },
-            {
-                emoji: '🍀',
-                title: 'Hộp Quà May Mắn',
-                text: 'Gửi tặng bạn thật nhiều may mắn trong những ngày cuối năm 2026 và suốt năm mới 2027. Mọi dự định ấp ủ đều sẽ hanh thông!'
-            },
-            {
-                emoji: '💝',
-                title: 'Hộp Quà Yêu Thương',
-                text: 'Mong rằng dù ở bất cứ đâu, bạn luôn cảm nhận được tình yêu thương trọn vẹn từ gia đình, bạn bè và những người trân quý bạn.'
-            },
-            {
-                emoji: '🏆',
-                title: 'Hộp Quà Thành Công',
-                text: 'Chúc cho mọi nỗ lực của bạn trong năm qua sẽ đơm hoa kết trái rực rỡ, mở ra một chặng đường mới đầy tự hào và hạnh phúc!'
-            }
+            { emoji: '🕊️', title: 'Hộp Quà Bình An', text: 'Chúc bạn và gia đình một mùa Giáng Sinh 2026 thật bình yên, tâm hồn thư thái và luôn được che chở bởi những điều ấm áp nhất.' },
+            { emoji: '🍀', title: 'Hộp Quà May Mắn', text: 'Gửi tặng bạn thật nhiều may mắn trong những ngày cuối năm 2026 và suốt năm mới 2027. Mọi dự định ấp ủ đều sẽ hanh thông!' },
+            { emoji: '💝', title: 'Hộp Quà Yêu Thương', text: 'Mong rằng dù ở bất cứ đâu, bạn luôn cảm nhận được tình yêu thương trọn vẹn từ gia đình, bạn bè và những người trân quý bạn.' },
+            { emoji: '🏆', title: 'Hộp Quà Thành Công', text: 'Chúc cho mọi nỗ lực của bạn trong năm qua sẽ đơm hoa kết trái rực rỡ, mở ra một chặng đường mới đầy tự hào và hạnh phúc!' }
         ];
 
         function openGift(index) {
@@ -1779,10 +1703,10 @@
         let currentCardMotif = 'classic';
 
         const CARD_MOTIFS = {
-            classic: { left: '🎄', right: '❄️', accent: '#F3C65F' },
-            lights: { left: '✨', right: '🔔', accent: '#FDE047' },
-            gift: { left: '🎁', right: '🎀', accent: '#FDA4AF' },
-            reindeer: { left: '🦌', right: '☃️', accent: '#7DD3FC' }
+            classic: { left: '🎄', right: '❄️' },
+            lights: { left: '✨', right: '🔔' },
+            gift: { left: '🎁', right: '🎀' },
+            reindeer: { left: '🦌', right: '☃️' }
         };
 
         const SAMPLE_WISHES = [
@@ -1833,13 +1757,9 @@
         }
 
         function updateCardPreview() {
-            const recipient = document.getElementById('recipientInput').value.trim() || 'Người bạn thân mến';
-            const message = document.getElementById('messageInput').value.trim() || 'Chúc mừng Giáng Sinh An Lành 2026!';
-            const sender = document.getElementById('senderInput').value.trim() || 'Thân mến từ tôi';
-
-            document.getElementById('previewRecipient').textContent = recipient;
-            document.getElementById('previewMessage').textContent = message;
-            document.getElementById('previewSender').textContent = sender;
+            document.getElementById('previewRecipient').textContent = document.getElementById('recipientInput').value.trim() || 'Người bạn thân mến';
+            document.getElementById('previewMessage').textContent = document.getElementById('messageInput').value.trim() || 'Chúc mừng Giáng Sinh An Lành 2026!';
+            document.getElementById('previewSender').textContent = document.getElementById('senderInput').value.trim() || 'Thân mến từ tôi';
         }
 
         function insertSampleWish() {
@@ -1967,62 +1887,56 @@
                     line = testLine;
                 }
             }
-            context.fillText(line.trim(), x, currentY);
+            if (line.trim()) {
+                context.fillText(line.trim(), x, currentY);
+            }
         }
 
         function copyWishText() {
-            const recipient = document.getElementById('recipientInput').value.trim() || 'Bạn';
-            const message = document.getElementById('messageInput').value.trim();
-            const sender = document.getElementById('senderInput').value.trim() || 'Tôi';
-            const fullText = `🎄✨ Giáng Sinh An Lành 2026 ✨🎄\nGửi ${recipient},\n${message}\n— Thân gửi từ ${sender}`;
+            const recipient = document.getElementById('recipientInput').value.trim() || 'Người bạn thân mến';
+            const message = document.getElementById('messageInput').value.trim() || 'Chúc mừng Giáng Sinh An Lành 2026!';
+            const sender = document.getElementById('senderInput').value.trim() || 'Thân mến từ tôi';
+            const fullText = `Gửi ${recipient},\n${message}\n— ${sender}`;
 
             const tempTextarea = document.createElement('textarea');
             tempTextarea.value = fullText;
+            tempTextarea.setAttribute('readonly', '');
+            tempTextarea.style.position = 'absolute';
+            tempTextarea.style.left = '-9999px';
             document.body.appendChild(tempTextarea);
             tempTextarea.select();
             try {
                 document.execCommand('copy');
-                showToast('📋', 'Đã sao chép lời chúc để gửi tặng!');
-            } catch (err) {
-                showToast('⚠️', 'Không thể tự động sao chép, bạn hãy chọn thủ công nhé.');
+                showToast('📋', 'Đã sao chép lời chúc Giáng Sinh!');
+            } catch (_) {
+                showToast('⚠️', 'Không thể sao chép tự động trên trình duyệt này.');
+            } finally {
+                document.body.removeChild(tempTextarea);
             }
-            document.body.removeChild(tempTextarea);
         }
 
-        let toastTimer = null;
         function showToast(icon, message) {
             const toast = document.getElementById('toastNotification');
+            if (!toast) return;
             document.getElementById('toastIcon').textContent = icon;
             document.getElementById('toastMessage').textContent = message;
             toast.classList.remove('hidden');
             toast.classList.add('flex');
-
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
                 toast.classList.remove('flex');
-            }, 3400);
+            }, 3200);
         }
-
         window.showToast = showToast;
-        window.playXmasChime = function () {
-            playMusicBoxTone(NOTES.A5, 0.22);
-        };
+        window.playXmasChime = () => playMusicBoxTone(NOTES.G5, 0.18);
 
-        document.addEventListener('DOMContentLoaded', function () {
-            initAutoPlayMusic();
-        });
-
-        window.onload = function () {
-            initSnowflakes();
-            animateSnow();
-            initAutoPlayMusic();
-        };
+        initSnowflakes();
+        animateSnow();
+        updateCardPreview();
+        initAutoPlayMusic();
     </script>
 
-    <!-- ==========================================================================
-         TÍCH HỢP FIREBASE FIRESTORE: ĐIỀU ƯỚC, CẤU HÌNH ADMIN & TÊN KHÁCH TRUY CẬP
-         ========================================================================== -->
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -2031,8 +1945,8 @@
             collection,
             doc,
             getDoc,
-            addDoc,
             setDoc,
+            addDoc,
             updateDoc,
             onSnapshot,
             increment
@@ -2040,6 +1954,12 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'giang-sinh-2026-default';
         const LOCAL_CONFIG_MIRROR_KEY = `xmas2026_site_config_mirror_${appId}`;
+        const SYNC_CHANNEL_NAME = `xmas2026_sync_channel_${appId}`;
+
+        const syncChannel = typeof BroadcastChannel !== 'undefined'
+            ? new BroadcastChannel(SYNC_CHANNEL_NAME)
+            : null;
+
         const fallbackFirebaseConfig = {
             apiKey: "AIzaSyDqeYudubN0uNMzQNaUDuHHNG08si4a8A0",
             authDomain: "giang-sinh-2026.firebaseapp.com",
@@ -2050,17 +1970,111 @@
         };
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : fallbackFirebaseConfig;
 
-        let db = null;
         let auth = null;
+        let db = null;
         let currentUser = null;
         let initPromise = null;
         let lastConnectionError = '';
         let selectedWishTag = '🎄';
         let selectedWishColor = 'red';
-        const likedInSession = new Set();
+        let customWishStyleMap = {};
         let hasLoadedInitialConfig = false;
         let lastConfigSnapshotKey = '';
         let lastLoggedVisitorName = '';
+        const likedInSession = new Set();
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+
+        function formatRelativeTime(timestamp) {
+            if (!timestamp) return 'Vừa xong';
+            const diffSeconds = Math.max(0, Math.floor((Date.now() - Number(timestamp)) / 1000));
+            if (diffSeconds < 60) return 'Vừa xong';
+            const diffMinutes = Math.floor(diffSeconds / 60);
+            if (diffMinutes < 60) return `${diffMinutes} phút trước`;
+            const diffHours = Math.floor(diffMinutes / 60);
+            if (diffHours < 24) return `${diffHours} giờ trước`;
+            const diffDays = Math.floor(diffHours / 24);
+            return `${diffDays} ngày trước`;
+        }
+
+        function setSyncStatus(isConnected, labelText) {
+            const dot = document.getElementById('syncStatusDot');
+            const text = document.getElementById('syncStatusText');
+            if (text && labelText) {
+                text.textContent = labelText;
+            }
+            if (dot) {
+                if (isConnected) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                }
+            }
+        }
+
+        async function recordPageVisit() {
+            if (!db || !currentUser) return;
+            try {
+                const now = new Date();
+                const dateKey = now.toISOString().slice(0, 10);
+                const visitorDeviceKey = `xmas2026_vid_${appId}`;
+                const sessionKey = `xmas2026_sid_${appId}`;
+
+                let visitorId = localStorage.getItem(visitorDeviceKey);
+                let isNewVisitor = false;
+                if (!visitorId) {
+                    visitorId = `v_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                    localStorage.setItem(visitorDeviceKey, visitorId);
+                    isNewVisitor = true;
+                }
+
+                let isNewSession = false;
+                if (!sessionStorage.getItem(sessionKey)) {
+                    sessionStorage.setItem(sessionKey, `s_${Date.now()}`);
+                    isNewSession = true;
+                }
+
+                const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
+                await setDoc(summaryRef, {
+                    totalPageViews: increment(1),
+                    uniqueVisitors: increment(isNewVisitor ? 1 : 0),
+                    totalSessions: increment(isNewSession ? 1 : 0),
+                    lastVisitedAt: Date.now()
+                }, { merge: true });
+
+                const dailyRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics_daily', dateKey);
+                await setDoc(dailyRef, {
+                    date: dateKey,
+                    pageViews: increment(1),
+                    sessions: increment(isNewSession ? 1 : 0),
+                    uniqueVisitors: increment(isNewVisitor ? 1 : 0)
+                }, { merge: true });
+            } catch (_) {}
+        }
+
+        window.logVisitorNameVisit = async function (visitorName) {
+            const cleanName = (visitorName || '').trim();
+            if (!cleanName || cleanName === lastLoggedVisitorName) return;
+            try {
+                if (!db || !currentUser) {
+                    await initFirebaseWishWall(true);
+                }
+                if (!db || !currentUser) return;
+                lastLoggedVisitorName = cleanName;
+                const now = new Date();
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs'), {
+                    name: cleanName,
+                    visitedAt: Date.now(),
+                    date: now.toISOString().slice(0, 10),
+                    uid: currentUser.uid
+                });
+            } catch (_) {}
+        };
 
         const CARD_COLOR_STYLES = {
             red: 'bg-gradient-to-br from-[#8B1E24]/85 to-[#4A0E12]/95 border border-xmasGold/40',
@@ -2071,106 +2085,81 @@
             berry: 'bg-gradient-to-br from-pink-900/85 to-rose-950/95 border border-pink-300/45'
         };
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function formatRelativeTime(timestamp) {
-            if (!timestamp) return 'Vừa xong';
-            const diffSec = Math.floor((Date.now() - timestamp) / 1000);
-            if (diffSec < 60) return 'Vừa xong';
-            const diffMin = Math.floor(diffSec / 60);
-            if (diffMin < 60) return `${diffMin} phút trước`;
-            const diffHour = Math.floor(diffMin / 60);
-            if (diffHour < 24) return `${diffHour} giờ trước`;
-            const diffDay = Math.floor(diffHour / 24);
-            return `${diffDay} ngày trước`;
-        }
-
-        function setSyncStatus(isOnline, text) {
-            const dot = document.getElementById('syncStatusDot');
-            const label = document.getElementById('syncStatusText');
-            if (!dot || !label) return;
-            label.textContent = text;
-            if (isOnline) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-            } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        function sanitizeHexColor(colorVal, fallbackHex) {
+            if (typeof colorVal === 'string' && /^#[0-9a-fA-F]{6}$/.test(colorVal.trim())) {
+                return colorVal.trim();
             }
+            return fallbackHex;
         }
 
-        async function writeVisitorLog(visitorName) {
-            const cleanName = (visitorName || '').trim();
-            if (!db || !currentUser || !cleanName) return;
-            if (lastLoggedVisitorName === cleanName) return;
+        function setWishColorSelection(colorKey) {
+            const colorContainer = document.getElementById('wishColorSelector');
+            if (!colorContainer) return;
+            const safeKey = (colorKey || 'red').replace(/[^a-zA-Z0-9_-]/g, '') || 'red';
+            const targetBtn = Array.from(colorContainer.querySelectorAll('.wish-color-btn')).find(
+                (btn) => btn.dataset.color === safeKey
+            );
+            selectedWishColor = targetBtn ? safeKey : 'red';
 
-            try {
-                const nowMs = Date.now();
-                const todayKey = new Date(nowMs).toISOString().slice(0, 10);
-                const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
-                await addDoc(visitorLogsCol, {
-                    name: cleanName,
-                    date: todayKey,
-                    visitedAt: nowMs,
-                    uid: currentUser.uid
-                });
-                lastLoggedVisitorName = cleanName;
-            } catch (err) {
-                console.warn('Không thể ghi nhận tên người truy cập:', err);
-            }
+            colorContainer.querySelectorAll('.wish-color-btn').forEach((btn) => {
+                const isSelected = btn.dataset.color === selectedWishColor;
+                btn.classList.toggle('border-2', isSelected);
+                btn.classList.toggle('border-xmasGold', isSelected);
+                btn.classList.toggle('border', !isSelected);
+                btn.classList.toggle('border-white/20', !isSelected);
+            });
         }
 
-        window.logVisitorNameVisit = async function (visitorName) {
+        function setWishTagSelection(tagEmoji) {
+            const tagContainer = document.getElementById('wishTagSelector');
+            if (!tagContainer) return;
+            const rawTag = String(tagEmoji || '🎄');
+            const targetBtn = Array.from(tagContainer.querySelectorAll('.wish-tag-btn')).find(
+                (btn) => btn.dataset.tag === rawTag
+            );
+            selectedWishTag = targetBtn ? rawTag : '🎄';
+
+            tagContainer.querySelectorAll('.wish-tag-btn').forEach((btn) => {
+                const isSelected = btn.dataset.tag === selectedWishTag;
+                btn.classList.toggle('bg-xmasGold/25', isSelected);
+                btn.classList.toggle('border-2', isSelected);
+                btn.classList.toggle('border-xmasGold', isSelected);
+                btn.classList.toggle('bg-black/30', !isSelected);
+                btn.classList.toggle('border', !isSelected);
+                btn.classList.toggle('border-white/15', !isSelected);
+            });
+        }
+
+        document.querySelectorAll('#wishColorSelector .wish-color-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setWishColorSelection(btn.dataset.color));
+        });
+
+        document.querySelectorAll('#wishTagSelector .wish-tag-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setWishTagSelection(btn.dataset.tag));
+        });
+
+        async function likeWishCard(wishId) {
+            if (!wishId) return;
             if (!db || !currentUser) {
                 await initFirebaseWishWall(true);
             }
-            await writeVisitorLog(visitorName);
-        };
-
-        async function recordPageVisit() {
-            if (!db || !currentUser) return;
+            if (!db || !currentUser) {
+                window.showToast('⚠️', 'Chưa thể kết nối máy chủ để thả tim.');
+                return;
+            }
+            if (likedInSession.has(wishId)) {
+                window.showToast('❤️', 'Bạn đã thả tim cho điều ước này rồi!');
+                return;
+            }
+            likedInSession.add(wishId);
             try {
-                const nowMs = Date.now();
-                const todayKey = new Date(nowMs).toISOString().slice(0, 10);
-                const isNewSession = !sessionStorage.getItem('xmas2026_visit_counted');
-                const isNewVisitor = !localStorage.getItem('xmas2026_unique_visitor');
-                const visitorName = (sessionStorage.getItem('xmas2026_visitor_name') || localStorage.getItem('xmas2026_visitor_name') || '').trim();
-
-                const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
-                const dailyRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics_daily', todayKey);
-
-                const summaryUpdate = {
-                    totalPageViews: increment(1),
-                    lastVisitAt: nowMs
-                };
-                const dailyUpdate = {
-                    date: todayKey,
-                    pageViews: increment(1),
-                    updatedAt: nowMs
-                };
-
-                if (isNewSession) {
-                    sessionStorage.setItem('xmas2026_visit_counted', '1');
-                    summaryUpdate.totalSessions = increment(1);
-                    dailyUpdate.sessions = increment(1);
-                }
-                if (isNewVisitor) {
-                    localStorage.setItem('xmas2026_unique_visitor', '1');
-                    summaryUpdate.uniqueVisitors = increment(1);
-                    dailyUpdate.uniqueVisitors = increment(1);
-                }
-
-                await setDoc(summaryRef, summaryUpdate, { merge: true });
-                await setDoc(dailyRef, dailyUpdate, { merge: true });
-
-                if (visitorName) {
-                    await writeVisitorLog(visitorName);
-                }
-            } catch (err) {
-                console.warn('Không thể ghi nhận lượt truy cập:', err);
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'wishes', wishId), {
+                    likes: increment(1)
+                });
+                window.playXmasChime();
+            } catch (error) {
+                likedInSession.delete(wishId);
+                window.showToast('⚠️', `Không thể thả tim (${error?.code || 'unknown'}).`);
             }
         }
 
@@ -2187,7 +2176,9 @@
                 forceOpen: cfg.forceOpen === true,
                 forceClose: cfg.forceClose === true,
                 customOrnaments: cfg.customOrnaments || [],
-                customCardThemes: cfg.customCardThemes || []
+                customCardThemes: cfg.customCardThemes || [],
+                customWishStyles: cfg.customWishStyles || [],
+                customWishIcons: cfg.customWishIcons || []
             });
 
             if (!hasLoadedInitialConfig) {
@@ -2195,9 +2186,7 @@
                 lastConfigSnapshotKey = snapshotKey;
             } else if (snapshotKey !== lastConfigSnapshotKey) {
                 lastConfigSnapshotKey = snapshotKey;
-                if (typeof window.showToast === 'function') {
-                    window.showToast('✨', 'Cấu hình trang web vừa được cập nhật trực tiếp!');
-                }
+                window.showToast('✨', 'Cấu hình trang web vừa được cập nhật trực tiếp!');
             }
 
             if (typeof window.setAdminGateState === 'function') {
@@ -2212,27 +2201,26 @@
                 wishWall: 'wish-wall-section',
                 cozyCorner: 'cozy-corner-section'
             };
+
             Object.entries(sectionMap).forEach(([key, elId]) => {
-                const el = document.getElementById(elId);
-                const navLink = document.querySelector(`nav a[href="#${elId}"]`);
-                const enabled = features[key] !== false;
-                if (el) el.style.display = enabled ? '' : 'none';
-                if (navLink) navLink.style.display = enabled ? '' : 'none';
+                const sectionEl = document.getElementById(elId);
+                if (sectionEl) {
+                    sectionEl.classList.toggle('hidden', features[key] === false);
+                }
             });
 
-            const snowEl = document.getElementById('snowCanvas');
-            if (snowEl && typeof features.snowEffect === 'boolean') {
-                snowEl.style.display = features.snowEffect ? '' : 'none';
+            if (snowCanvas) {
+                snowCanvas.classList.toggle('hidden', features.snowEffect === false);
             }
 
             const musicBtn = document.getElementById('musicToggleBtn');
-            if (musicBtn && typeof features.bgMusic === 'boolean') {
-                musicBtn.style.display = features.bgMusic ? '' : 'none';
+            if (musicBtn) {
+                musicBtn.classList.toggle('hidden', features.bgMusic === false);
             }
 
-            const ornContainer = document.getElementById('ornamentSelector');
-            if (ornContainer && Array.isArray(cfg.customOrnaments)) {
-                ornContainer.querySelectorAll('.admin-custom-orn').forEach(el => el.remove());
+            const ornamentSelector = document.getElementById('ornamentSelector');
+            if (ornamentSelector && Array.isArray(cfg.customOrnaments)) {
+                ornamentSelector.querySelectorAll('.admin-custom-orn').forEach(el => el.remove());
                 cfg.customOrnaments.forEach(item => {
                     if (!item || !item.emoji) return;
                     const btn = document.createElement('button');
@@ -2240,124 +2228,140 @@
                     btn.draggable = true;
                     btn.dataset.orn = item.emoji;
                     btn.className = 'orn-btn admin-custom-orn bg-black/30 border border-white/15 rounded-xl py-2.5 flex flex-col items-center gap-1 hover:scale-105 transition cursor-grab active:cursor-grabbing';
-                    btn.innerHTML = `<span class="text-xl">${escapeHtml(item.emoji)}</span><span class="text-[10px] text-slate-200 truncate max-w-[60px]">${escapeHtml(item.label || 'Mới')}</span>`;
+
+                    const emojiSpan = document.createElement('span');
+                    emojiSpan.className = 'text-xl';
+                    emojiSpan.textContent = item.emoji;
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = 'text-[10px] text-slate-200 truncate max-w-full px-1';
+                    labelSpan.textContent = item.label || 'Mới';
+
+                    btn.appendChild(emojiSpan);
+                    btn.appendChild(labelSpan);
                     btn.addEventListener('dragstart', (e) => window.handleDragStart(e, item.emoji));
                     btn.addEventListener('click', () => window.selectOrnament(item.emoji));
-                    ornContainer.appendChild(btn);
+                    ornamentSelector.appendChild(btn);
                 });
-                const currentSelectedBtn = ornContainer.querySelector(`[data-orn="${CSS.escape(window.selectedOrnament || '🔴')}"]`);
-                if (!currentSelectedBtn && typeof window.selectOrnament === 'function') {
-                    window.selectOrnament('🔴');
-                }
             }
 
-            const themeContainer = document.getElementById('cardThemeGrid');
+            const cardThemeGrid = document.getElementById('cardThemeGrid');
             const dynamicStyleEl = document.getElementById('dynamicCustomStyles');
-            if (themeContainer && Array.isArray(cfg.customCardThemes)) {
-                window.adminCustomCardThemes = cfg.customCardThemes;
-                themeContainer.querySelectorAll('.admin-custom-theme-btn').forEach(el => el.remove());
+            if (cardThemeGrid && Array.isArray(cfg.customCardThemes)) {
+                cardThemeGrid.querySelectorAll('.admin-custom-theme-btn').forEach(el => el.remove());
                 let cssRules = '';
                 const validThemeIds = new Set(['classic', 'navy', 'pine', 'frost', 'berry', 'royal']);
+                window.adminCustomCardThemes = cfg.customCardThemes;
+
                 cfg.customCardThemes.forEach(t => {
                     if (!t || !t.id || !t.name) return;
                     const safeId = t.id.replace(/[^a-zA-Z0-9_-]/g, '');
+                    if (!safeId) return;
                     validThemeIds.add(safeId);
-                    cssRules += `
-                        .card-theme-${safeId} {
-                            background: linear-gradient(135deg, ${t.bgStart || '#1e293b'} 0%, ${t.bgEnd || '#0f172a'} 100%);
-                            border: 4px double ${t.borderColor || '#F3C65F'};
-                            color: ${t.textColor || '#FFF2CC'};
-                        }
-                    `;
+                    const bgStart = sanitizeHexColor(t.bgStart, '#064e3b');
+                    const bgEnd = sanitizeHexColor(t.bgEnd, '#022c22');
+                    const borderColor = sanitizeHexColor(t.borderColor, '#F3C65F');
+                    const textColor = sanitizeHexColor(t.textColor, '#FFF2CC');
+
+                    cssRules += `.card-theme-${safeId} { background: linear-gradient(135deg, ${bgStart} 0%, ${bgEnd} 100%); border: 4px double ${borderColor}; color: ${textColor}; }\n`;
+
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.id = `theme-btn-${safeId}`;
-                    btn.className = 'theme-selector-btn admin-custom-theme-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-white/20 transition truncate';
-                    btn.style.backgroundColor = t.bgStart || '#1e293b';
-                    btn.style.color = t.textColor || '#FFF2CC';
+                    btn.className = 'theme-selector-btn admin-custom-theme-btn py-2.5 px-2 rounded-xl text-xs font-semibold text-white border border-white/20 transition truncate';
+                    btn.style.background = `linear-gradient(135deg, ${bgStart}, ${bgEnd})`;
                     btn.textContent = t.name;
                     btn.addEventListener('click', () => window.setCardTheme(safeId));
-                    themeContainer.appendChild(btn);
+                    cardThemeGrid.appendChild(btn);
                 });
+
                 if (dynamicStyleEl) dynamicStyleEl.textContent = cssRules;
-                const activeThemeId = document.getElementById('cardPreviewBox')?.className
-                    .split(/\s+/)
-                    .find(cls => cls.startsWith('card-theme-'))
-                    ?.replace('card-theme-', '');
+                const activeThemeId = Array.from(document.querySelectorAll('.theme-selector-btn'))
+                    .find(b => b.classList.contains('border-xmasGold'))?.id?.replace('theme-btn-', '');
                 if (activeThemeId && !validThemeIds.has(activeThemeId) && typeof window.setCardTheme === 'function') {
                     window.setCardTheme('classic');
                 }
             }
+
+            const wishColorContainer = document.getElementById('wishColorSelector');
+            if (wishColorContainer && Array.isArray(cfg.customWishStyles)) {
+                wishColorContainer.querySelectorAll('.admin-custom-wish-color').forEach(el => el.remove());
+                customWishStyleMap = {};
+                cfg.customWishStyles.forEach(st => {
+                    if (!st || !st.id || !st.name) return;
+                    const safeId = st.id.replace(/[^a-zA-Z0-9_-]/g, '');
+                    if (!safeId) return;
+                    const bgStart = sanitizeHexColor(st.bgStart, '#3b0764');
+                    const bgEnd = sanitizeHexColor(st.bgEnd, '#1e1b4b');
+                    const dotColor = sanitizeHexColor(st.dotColor, '#e879f9');
+                    const borderColor = sanitizeHexColor(st.borderColor, '#F3C65F');
+
+                    customWishStyleMap[safeId] = {
+                        styleAttr: `background: linear-gradient(135deg, ${bgStart} 0%, ${bgEnd} 100%); border: 1px solid ${borderColor};`,
+                        accentColor: dotColor
+                    };
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.color = safeId;
+                    btn.title = st.name;
+                    btn.className = 'wish-color-btn admin-custom-wish-color py-2 px-2.5 rounded-xl border border-white/20 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition truncate';
+                    btn.style.background = `linear-gradient(135deg, ${bgStart} 0%, ${bgEnd} 100%)`;
+
+                    const dotSpan = document.createElement('span');
+                    dotSpan.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+                    dotSpan.style.backgroundColor = dotColor;
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = 'truncate';
+                    labelSpan.textContent = st.name;
+
+                    btn.appendChild(dotSpan);
+                    btn.appendChild(labelSpan);
+                    btn.addEventListener('click', () => setWishColorSelection(safeId));
+                    wishColorContainer.appendChild(btn);
+                });
+                setWishColorSelection(selectedWishColor);
+            }
+
+            const tagContainer = document.getElementById('wishTagSelector');
+            if (tagContainer && Array.isArray(cfg.customWishIcons)) {
+                tagContainer.querySelectorAll('.admin-custom-wish-tag').forEach(el => el.remove());
+                cfg.customWishIcons.forEach(item => {
+                    if (!item || !item.emoji) return;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.tag = item.emoji;
+                    btn.title = item.label || item.emoji;
+                    btn.className = 'wish-tag-btn admin-custom-wish-tag py-1.5 rounded-xl bg-black/30 border border-white/15 text-lg transition';
+                    btn.textContent = item.emoji;
+                    btn.addEventListener('click', () => setWishTagSelection(item.emoji));
+                    tagContainer.appendChild(btn);
+                });
+                setWishTagSelection(selectedWishTag);
+            }
         }
 
         try {
-            const localMirror = localStorage.getItem(LOCAL_CONFIG_MIRROR_KEY);
-            if (localMirror) {
-                applyAdminSiteConfig(JSON.parse(localMirror));
+            const cachedCfg = localStorage.getItem(LOCAL_CONFIG_MIRROR_KEY);
+            if (cachedCfg) {
+                applyAdminSiteConfig(JSON.parse(cachedCfg));
             }
         } catch (_) {}
 
-        window.addEventListener('storage', (e) => {
-            if (e.key === LOCAL_CONFIG_MIRROR_KEY && e.newValue) {
-                try {
-                    applyAdminSiteConfig(JSON.parse(e.newValue));
-                } catch (_) {}
-            }
-        });
-
-        document.querySelectorAll('.wish-color-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                selectedWishColor = btn.dataset.color || 'red';
-                document.querySelectorAll('.wish-color-btn').forEach((b) => {
-                    b.classList.remove('border-2', 'border-xmasGold');
-                    b.classList.add('border', 'border-white/20');
-                });
-                btn.classList.remove('border', 'border-white/20');
-                btn.classList.add('border-2', 'border-xmasGold');
-            });
-        });
-
-        document.querySelectorAll('.wish-tag-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                selectedWishTag = btn.dataset.tag || '🎄';
-                document.querySelectorAll('.wish-tag-btn').forEach((b) => {
-                    b.classList.remove('bg-xmasGold/25', 'border-2', 'border-xmasGold');
-                    b.classList.add('bg-black/30', 'border', 'border-white/15');
-                });
-                btn.classList.remove('bg-black/30', 'border', 'border-white/15');
-                btn.classList.add('bg-xmasGold/25', 'border-2', 'border-xmasGold');
-            });
-        });
-
-        async function likeWishCard(wishId) {
-            if (!db || !currentUser) {
-                window.showToast('⚠️', 'Hệ thống đang kết nối, vui lòng thử lại sau giây lát.');
-                return;
-            }
-            if (likedInSession.has(wishId)) {
-                window.showToast('❤️', 'Bạn đã thả tim cho điều ước này rồi!');
-                return;
-            }
-            likedInSession.add(wishId);
-            try {
-                const wishDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'wishes', wishId);
-                await updateDoc(wishDocRef, {
-                    likes: increment(1)
-                });
-                if (typeof window.playXmasChime === 'function') {
-                    window.playXmasChime();
+        if (syncChannel) {
+            syncChannel.addEventListener('message', (event) => {
+                const payload = event && event.data;
+                if (payload && payload.type === 'SITE_CONFIG_UPDATED' && payload.config) {
+                    applyAdminSiteConfig(payload.config);
                 }
-            } catch (error) {
-                likedInSession.delete(wishId);
-                console.error('Lỗi khi thả tim:', error);
-            }
+            });
         }
 
         function renderWishCards(wishesList) {
             const grid = document.getElementById('wishWallGrid');
             const counter = document.getElementById('totalWishesCount');
             if (!grid) return;
-
             counter.textContent = wishesList.length;
             grid.innerHTML = '';
 
@@ -2365,54 +2369,44 @@
                 grid.innerHTML = `
                     <div class="col-span-1 sm:col-span-2 flex flex-col items-center justify-center text-center py-14 px-6 rounded-2xl bg-xmasNavy/50 border border-dashed border-xmasGold/35 space-y-3">
                         <div class="text-5xl animate-float">🎄🎁</div>
-                        <h4 class="font-serif text-lg sm:text-xl font-semibold text-xmasGold">
-                            Bức Tường Điều Ước Đang Chờ Đợi
-                        </h4>
-                        <p class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">
-                            Chưa có điều ước nào được treo lên. Hãy là người đầu tiên gửi lời chúc Giáng Sinh nhé!
-                        </p>
+                        <h4 class="font-serif text-lg sm:text-xl font-semibold text-xmasGold">Bức Tường Điều Ước Đang Chờ Đợi</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">Chưa có điều ước nào được treo lên. Hãy là người đầu tiên gửi lời chúc Giáng Sinh nhé!</p>
                     </div>
                 `;
                 return;
             }
 
             const sortedWishes = [...wishesList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
             sortedWishes.forEach((wish) => {
-                const cardStyle = CARD_COLOR_STYLES[wish.color] || CARD_COLOR_STYLES.red;
+                const customWishStyle = customWishStyleMap[wish.color];
+                const cardStyle = customWishStyle ? '' : (CARD_COLOR_STYLES[wish.color] || CARD_COLOR_STYLES.red);
+                const inlineStyleAttr = customWishStyle ? `style="${escapeHtml(customWishStyle.styleAttr)}"` : '';
+                const authorColorAttr = customWishStyle ? `style="color: ${escapeHtml(customWishStyle.accentColor)}"` : '';
                 const isLiked = likedInSession.has(wish.id);
                 const cardEl = document.createElement('div');
                 cardEl.className = `${cardStyle} rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-lg transition transform hover:-translate-y-0.5`;
-
+                if (inlineStyleAttr) {
+                    cardEl.setAttribute('style', customWishStyle.styleAttr);
+                }
                 cardEl.innerHTML = `
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-2xl">${escapeHtml(wish.tag || '🎄')}</span>
-                            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-black/30 text-slate-300 border border-white/10">
-                                ${formatRelativeTime(wish.createdAt)}
-                            </span>
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-black/30 text-slate-300 border border-white/10">${formatRelativeTime(wish.createdAt)}</span>
                         </div>
-                        <p class="text-sm text-slate-100 leading-relaxed break-words">
-                            "${escapeHtml(wish.content)}"
-                        </p>
+                        <p class="text-sm text-slate-100 leading-relaxed break-words">"${escapeHtml(wish.content)}"</p>
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-white/10">
-                        <span class="font-serif text-sm font-semibold text-xmasGold truncate max-w-[65%]">
-                            — ${escapeHtml(wish.author)}
-                        </span>
+                        <span class="font-serif text-sm font-semibold text-xmasGold truncate max-w-[65%]" ${authorColorAttr}>— ${escapeHtml(wish.author)}</span>
                         <button type="button" data-wish-id="${escapeHtml(wish.id)}" class="like-wish-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition ${
-                            isLiked
-                                ? 'bg-rose-600/80 text-white border border-rose-300/60'
-                                : 'bg-black/35 hover:bg-rose-600/40 text-xmasLightGold border border-xmasGold/30'
+                            isLiked ? 'bg-rose-600/80 text-white border border-rose-300/60' : 'bg-black/35 hover:bg-rose-600/40 text-xmasLightGold border border-xmasGold/30'
                         }">
                             <span>❤️</span>
                             <span>${Number(wish.likes) || 0}</span>
                         </button>
                     </div>
                 `;
-
-                const likeBtn = cardEl.querySelector('.like-wish-btn');
-                likeBtn.addEventListener('click', () => likeWishCard(wish.id));
+                cardEl.querySelector('.like-wish-btn').addEventListener('click', () => likeWishCard(wish.id));
                 grid.appendChild(cardEl);
             });
         }
@@ -2437,10 +2431,7 @@
                 }
 
                 if (!db || !currentUser) {
-                    const reason = lastConnectionError
-                        ? `Lỗi kết nối (${lastConnectionError}). Hãy kiểm tra Anonymous Auth & Firestore trên Firebase Console!`
-                        : 'Chưa thể kết nối máy chủ đồng bộ. Hãy kiểm tra Anonymous Auth & Firestore trên Firebase Console!';
-                    window.showToast('⚠️', reason);
+                    window.showToast('⚠️', lastConnectionError ? `Lỗi kết nối (${lastConnectionError}).` : 'Chưa thể kết nối máy chủ đồng bộ.');
                     submitBtn.disabled = false;
                     submitBtnText.textContent = 'Treo Lên Bức Tường';
                     return;
@@ -2450,8 +2441,7 @@
                 submitBtnText.textContent = 'Đang treo điều ước...';
 
                 try {
-                    const wishesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
-                    await addDoc(wishesColRef, {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'wishes'), {
                         author,
                         content,
                         tag: selectedWishTag,
@@ -2460,17 +2450,12 @@
                         createdAt: Date.now(),
                         uid: currentUser.uid
                     });
-
                     authorInput.value = '';
                     contentInput.value = '';
-                    if (typeof window.playXmasChime === 'function') {
-                        window.playXmasChime();
-                    }
+                    window.playXmasChime();
                     window.showToast('🎄', 'Điều ước của bạn đã được treo lên bức tường!');
                 } catch (error) {
-                    console.error('Lỗi khi gửi điều ước:', error);
-                    const code = error && error.code ? error.code : 'unknown';
-                    window.showToast('⚠️', `Không thể gửi điều ước (${code}). Vui lòng kiểm tra Firestore Rules!`);
+                    window.showToast('⚠️', `Không thể gửi điều ước (${error?.code || 'unknown'}).`);
                 } finally {
                     submitBtn.disabled = false;
                     submitBtnText.textContent = 'Treo Lên Bức Tường';
@@ -2480,17 +2465,12 @@
 
         window.fetchLatestSiteConfig = async function () {
             try {
-                if (!db || !currentUser) {
-                    await initFirebaseWishWall(true);
-                }
+                if (!db || !currentUser) await initFirebaseWishWall(true);
                 if (!db) return null;
-                const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
-                const snap = await getDoc(siteConfigRef);
+                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site'));
                 if (snap.exists()) {
                     const data = snap.data();
-                    try {
-                        localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(data));
-                    } catch (_) {}
+                    try { localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(data)); } catch (_) {}
                     applyAdminSiteConfig(data);
                     return data;
                 }
@@ -2503,7 +2483,7 @@
             if (db && currentUser && !forceRetry) return true;
 
             if (!firebaseConfig) {
-                setSyncStatus(false, 'Chế độ xem trước (Chưa cấu hình máy chủ)');
+                setSyncStatus(false, 'Chế độ xem trước');
                 renderWishCards([]);
                 return false;
             }
@@ -2517,7 +2497,7 @@
 
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
+                    } else if (!auth.currentUser) {
                         await signInAnonymously(auth);
                     }
 
@@ -2528,64 +2508,50 @@
                         return false;
                     }
 
-                    await recordPageVisit();
-
+                    const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
                     try {
-                        const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
                         const initialCfgSnap = await getDoc(siteConfigRef);
                         if (initialCfgSnap.exists()) {
                             const initCfgData = initialCfgSnap.data();
-                            try {
-                                localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(initCfgData));
-                            } catch (_) {}
+                            try { localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(initCfgData)); } catch (_) {}
                             applyAdminSiteConfig(initCfgData);
                         }
                     } catch (_) {}
 
-                    const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
                     onSnapshot(
                         siteConfigRef,
                         (docSnap) => {
                             if (docSnap.exists()) {
                                 const data = docSnap.data();
-                                try {
-                                    localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(data));
-                                } catch (_) {}
+                                try { localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(data)); } catch (_) {}
                                 applyAdminSiteConfig(data);
                             }
                         },
                         (error) => {
-                            console.warn('Lỗi đọc cấu hình site:', error && error.code ? error.code : error);
-                            lastConnectionError = error.code || 'config-listener-error';
-                            setSyncStatus(false, `Lỗi đọc cấu hình (${error.code || 'permission-denied'})`);
+                            lastConnectionError = error?.code || 'config-listener-error';
+                            setSyncStatus(false, `Lỗi đọc cấu hình (${error?.code || 'permission-denied'})`);
                         }
                     );
 
-                    const wishesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'wishes');
                     onSnapshot(
-                        wishesColRef,
+                        collection(db, 'artifacts', appId, 'public', 'data', 'wishes'),
                         (snapshot) => {
                             setSyncStatus(true, 'Đang đồng bộ trực tiếp');
                             const wishesList = [];
-                            snapshot.forEach((docSnap) => {
-                                wishesList.push({
-                                    id: docSnap.id,
-                                    ...docSnap.data()
-                                });
-                            });
+                            snapshot.forEach((docSnap) => wishesList.push({ id: docSnap.id, ...docSnap.data() }));
                             renderWishCards(wishesList);
                         },
                         (error) => {
-                            console.warn('Lỗi đồng bộ onSnapshot:', error && error.code ? error.code : error);
-                            lastConnectionError = error.code || 'firestore-listener-error';
-                            setSyncStatus(false, `Gián đoạn đồng bộ (${error.code || 'permission-denied'})`);
+                            lastConnectionError = error?.code || 'firestore-listener-error';
+                            setSyncStatus(false, `Gián đoạn đồng bộ (${error?.code || 'permission-denied'})`);
                         }
                     );
+
+                    await recordPageVisit();
                     return true;
                 } catch (error) {
-                    console.error('Lỗi khởi tạo Firebase:', error);
-                    lastConnectionError = error.code || error.message || 'init-error';
-                    setSyncStatus(false, `Lỗi kết nối (${error.code || 'kiểm tra Firebase'})`);
+                    lastConnectionError = error?.code || error?.message || 'init-error';
+                    setSyncStatus(false, `Lỗi kết nối (${error?.code || 'kiểm tra Firebase'})`);
                     return false;
                 } finally {
                     initPromise = null;
@@ -2594,6 +2560,14 @@
 
             return initPromise;
         }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === LOCAL_CONFIG_MIRROR_KEY && e.newValue) {
+                try {
+                    applyAdminSiteConfig(JSON.parse(e.newValue));
+                } catch (_) {}
+            }
+        });
 
         initFirebaseWishWall();
     </script>
