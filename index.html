@@ -252,8 +252,8 @@
                     Khu vực dành riêng cho quản trị viên:
                 </label>
                 <div class="flex items-center gap-2">
-                    <input type="password" id="previewPasscodeInput" placeholder="Nhập mã bí mật..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/40 border border-xmasGold/30 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-xmasGold">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-xmasGold text-xmasNavy font-bold text-xs hover:bg-amber-300 transition shrink-0">
+                    <input type="password" id="previewPasscodeInput" autocomplete="off" placeholder="Nhập mã bí mật..." class="flex-1 px-3.5 py-2 rounded-xl bg-black/40 border border-xmasGold/30 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-xmasGold">
+                    <button type="submit" id="unlockPreviewBtn" class="px-4 py-2 rounded-xl bg-xmasGold text-xmasNavy font-bold text-xs hover:bg-amber-300 transition shrink-0">
                         Mở Xem Trước
                     </button>
                 </div>
@@ -1005,6 +1005,7 @@
         }
 
         function openVisitorNameModal() {
+            if (!isReleasedNow()) return;
             const modal = document.getElementById('visitorNameModal');
             const input = document.getElementById('visitorNameInput');
             if (!modal) return;
@@ -1013,6 +1014,7 @@
             }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
             setTimeout(() => {
                 if (input) input.focus();
             }, 60);
@@ -1024,7 +1026,22 @@
             if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            if (isReleasedNow()) {
+                document.body.classList.remove('overflow-hidden');
+            }
         }
+
+        function syncVisitorGateAfterRelease() {
+            if (!isReleasedNow()) return;
+            const existingName = getStoredVisitorName();
+            applyVisitorNameToUi(existingName);
+            if (!existingName) {
+                openVisitorNameModal();
+            } else {
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+        window.syncVisitorGateAfterRelease = syncVisitorGateAfterRelease;
 
         document.addEventListener('DOMContentLoaded', () => {
             const existingName = getStoredVisitorName();
@@ -1059,7 +1076,7 @@
                 });
             }
 
-            if (!existingName) {
+            if (isReleasedNow() && !existingName) {
                 openVisitorNameModal();
             }
         });
@@ -1264,16 +1281,23 @@
             XMAS_RELEASE_DATE.getTime() - RELEASE_DAYS_BEFORE * 24 * 60 * 60 * 1000
         );
         const PREVIEW_BYPASS_KEY = 'xmas2026_preview_unlocked';
-        let ownerPreviewCode = 'GS2026@Secret!';
         let adminForceOpen = false;
         let adminForceClose = false;
+        let configuredPreviewHash = '';
 
-        function setAdminPreviewCode(newCode) {
-            if (typeof newCode === 'string' && newCode.trim().length > 0) {
-                ownerPreviewCode = newCode.trim();
-            }
+        async function hashPreviewCodeSha256(plainText) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode((plainText || '').trim());
+            const digest = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(digest))
+                .map((b) => b.toString(16).padStart(2, '0'))
+                .join('');
         }
-        window.setAdminPreviewCode = setAdminPreviewCode;
+
+        function setConfiguredPreviewHash(hashValue) {
+            configuredPreviewHash = typeof hashValue === 'string' ? hashValue.trim().toLowerCase() : '';
+        }
+        window.setConfiguredPreviewHash = setConfiguredPreviewHash;
 
         function isReleasedNow() {
             if (adminForceClose === true) {
@@ -1320,7 +1344,9 @@
             if (isReleasedNow()) {
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
-                if (!document.getElementById('visitorNameModal') || document.getElementById('visitorNameModal').classList.contains('hidden')) {
+                const visitorModal = document.getElementById('visitorNameModal');
+                const visitorHidden = !visitorModal || visitorModal.classList.contains('hidden');
+                if (visitorHidden) {
                     document.body.classList.remove('overflow-hidden');
                 }
                 return;
@@ -1343,21 +1369,48 @@
         }
         window.updateReleaseGate = updateReleaseGate;
 
-        function unlockPreviewWithCode(event) {
+        async function unlockPreviewWithCode(event) {
             event.preventDefault();
             const input = document.getElementById('previewPasscodeInput');
-            const code = (input ? input.value : '').trim();
-            if (code === ownerPreviewCode) {
-                sessionStorage.setItem(PREVIEW_BYPASS_KEY, adminForceClose ? 'admin_lock_override' : '1');
-                if (input) input.value = '';
-                updateReleaseGate();
-                if (typeof initAutoPlayMusic === 'function') {
-                    initAutoPlayMusic();
+            const submitBtn = document.getElementById('unlockPreviewBtn');
+            const entered = (input ? input.value : '').trim();
+            if (!entered) return;
+
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                if (!configuredPreviewHash && typeof window.fetchLatestSiteConfig === 'function') {
+                    await window.fetchLatestSiteConfig();
                 }
-                showToast('🔓', 'Xác thực thành công! Đã mở chế độ xem trước.');
-            } else {
-                if (input) input.value = '';
-                showToast('🔒', 'Mã bí mật không chính xác!');
+
+                if (!configuredPreviewHash) {
+                    if (input) input.value = '';
+                    showToast('⚠️', 'Chưa cài mã xem trước trên trang Admin.');
+                    return;
+                }
+
+                const enteredHash = await hashPreviewCodeSha256(entered);
+                if (enteredHash === configuredPreviewHash) {
+                    sessionStorage.setItem(
+                        PREVIEW_BYPASS_KEY,
+                        adminForceClose === true ? 'admin_lock_override' : '1'
+                    );
+                    if (input) input.value = '';
+                    updateReleaseGate();
+                    if (typeof window.syncVisitorGateAfterRelease === 'function') {
+                        window.syncVisitorGateAfterRelease();
+                    }
+                    if (typeof initAutoPlayMusic === 'function') {
+                        initAutoPlayMusic();
+                    }
+                    showToast('🔓', 'Đã mở chế độ xem trước thành công!');
+                } else {
+                    if (input) input.value = '';
+                    showToast('⚠️', 'Mã xem trước không chính xác.');
+                }
+            } catch (_) {
+                showToast('⚠️', 'Không thể kiểm tra mã xem trước lúc này.');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
             }
         }
 
@@ -1977,6 +2030,7 @@
             getFirestore,
             collection,
             doc,
+            getDoc,
             addDoc,
             setDoc,
             updateDoc,
@@ -2123,11 +2177,12 @@
         function applyAdminSiteConfig(cfg) {
             if (!cfg) return;
 
-            if (typeof window.setAdminPreviewCode === 'function' && cfg.previewPasscode) {
-                window.setAdminPreviewCode(cfg.previewPasscode);
+            if (typeof window.setConfiguredPreviewHash === 'function') {
+                window.setConfiguredPreviewHash(cfg.previewPasscodeHash || '');
             }
 
             const snapshotKey = JSON.stringify({
+                previewPasscodeHash: cfg.previewPasscodeHash || '',
                 features: cfg.features || {},
                 forceOpen: cfg.forceOpen === true,
                 forceClose: cfg.forceClose === true,
@@ -2406,6 +2461,7 @@
                         uid: currentUser.uid
                     });
 
+                    authorInput.value = '';
                     contentInput.value = '';
                     if (typeof window.playXmasChime === 'function') {
                         window.playXmasChime();
@@ -2413,13 +2469,34 @@
                     window.showToast('🎄', 'Điều ước của bạn đã được treo lên bức tường!');
                 } catch (error) {
                     console.error('Lỗi khi gửi điều ước:', error);
-                    window.showToast('⚠️', `Không thể gửi điều ước (${error.code || 'lỗi quyền/mạng'}).`);
+                    const code = error && error.code ? error.code : 'unknown';
+                    window.showToast('⚠️', `Không thể gửi điều ước (${code}). Vui lòng kiểm tra Firestore Rules!`);
                 } finally {
                     submitBtn.disabled = false;
                     submitBtnText.textContent = 'Treo Lên Bức Tường';
                 }
             });
         }
+
+        window.fetchLatestSiteConfig = async function () {
+            try {
+                if (!db || !currentUser) {
+                    await initFirebaseWishWall(true);
+                }
+                if (!db) return null;
+                const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
+                const snap = await getDoc(siteConfigRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    try {
+                        localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(data));
+                    } catch (_) {}
+                    applyAdminSiteConfig(data);
+                    return data;
+                }
+            } catch (_) {}
+            return null;
+        };
 
         async function initFirebaseWishWall(forceRetry = false) {
             if (initPromise && !forceRetry) return initPromise;
@@ -2452,6 +2529,18 @@
                     }
 
                     await recordPageVisit();
+
+                    try {
+                        const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
+                        const initialCfgSnap = await getDoc(siteConfigRef);
+                        if (initialCfgSnap.exists()) {
+                            const initCfgData = initialCfgSnap.data();
+                            try {
+                                localStorage.setItem(LOCAL_CONFIG_MIRROR_KEY, JSON.stringify(initCfgData));
+                            } catch (_) {}
+                            applyAdminSiteConfig(initCfgData);
+                        }
+                    } catch (_) {}
 
                     const siteConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'site');
                     onSnapshot(
