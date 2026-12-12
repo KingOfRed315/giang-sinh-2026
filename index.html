@@ -198,7 +198,7 @@
                         id="visitorNameInput"
                         required
                         maxlength="35"
-                        placeholder="Ví dụ: Lan Anh, Minh Khôi, Gia đình nhỏ..."
+                        placeholder="Nhập tên hoặc biệt danh của bạn..."
                         class="w-full px-4 py-3 rounded-xl bg-black/40 border border-xmasGold/40 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold"
                     >
                 </div>
@@ -209,11 +209,11 @@
         </div>
     </div>
 
-    <!-- Màn Hình Khóa Chờ Release / Đóng Cửa -->
-    <div id="releaseGateOverlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <!-- Màn Hình Khóa Chờ Release / Đóng Cửa (z-35 thấp hơn toast z-50 để thông báo luôn hiển thị rõ) -->
+    <div id="releaseGateOverlay" class="fixed inset-0 z-[35] hidden items-center justify-center p-4 overflow-y-auto">
         <div class="glass-navy max-w-2xl w-full rounded-3xl p-6 sm:p-10 text-center relative shadow-2xl border-2 border-xmasGold space-y-6 my-auto">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-xmasRed/50 border border-xmasGold/40 text-xmasGold text-xs font-semibold">
-                <span id="releaseBadgeText">⏳ Sắp Ra Mắt • 1 Tuần Trước Giáng Sinh</span>
+                <span id="releaseBadgeText">⏳ Sắp Ra Mắt • Đêm Giáng Sinh 2026</span>
             </div>
 
             <div class="space-y-2">
@@ -221,10 +221,10 @@
                     Giáng Sinh An Lành 2026
                 </h2>
                 <p id="releaseTargetLabel" class="font-serif text-base sm:text-lg text-xmasLightGold">
-                    Chính thức mở cửa vào 00:00 ngày 17/12/2026
+                    Tự động mở cửa vào 00:00 ngày 25/12/2026
                 </p>
                 <p id="releaseDescriptionText" class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
-                    Món quà Giáng Sinh này đang được hoàn thiện những ánh đèn cuối cùng. Hãy quay lại đúng 1 tuần trước Giáng Sinh để cùng trang trí cây thông, tạo thiệp và gửi điều ước nhé!
+                    Món quà Giáng Sinh này đang được hoàn thiện những ánh đèn cuối cùng. Đúng 00:00 ngày 25/12/2026 trang web sẽ tự động mở cửa để cùng trang trí cây thông, tạo thiệp và gửi điều ước nhé!
                 </p>
             </div>
 
@@ -265,37 +265,37 @@
 
     <!-- Header -->
     <header class="sticky top-0 z-30 glass-navy border-b border-xmasGold/25">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <a href="#" class="flex items-center gap-2.5 group">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2 lg:gap-4">
+            <a href="#" class="flex items-center gap-2 sm:gap-2.5 group shrink-0">
                 <span class="text-2xl sm:text-3xl group-hover:scale-110 transition-transform">🎄</span>
                 <div>
-                    <span class="font-serif text-lg sm:text-xl font-bold text-xmasGold tracking-wide block leading-none">
+                    <span class="font-serif text-base sm:text-lg xl:text-xl font-bold text-xmasGold tracking-wide block leading-none whitespace-nowrap">
                         Giáng Sinh 2026
                     </span>
-                    <span class="text-[10px] uppercase tracking-[0.2em] text-xmasLightGold/75">Gửi Trao Yêu Thương</span>
+                    <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-xmasLightGold/75 whitespace-nowrap">Gửi Trao Yêu Thương</span>
                 </div>
             </a>
 
-            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-xmasLightGold/90">
-                <a href="#countdown-section" class="hover:text-xmasGold transition">Đếm Ngược</a>
-                <a href="#tree-section" class="hover:text-xmasGold transition">Trang Trí Cây Thông</a>
-                <a href="#card-section" class="hover:text-xmasGold transition">Tạo Thiệp E-Card</a>
-                <a href="#wish-wall-section" class="hover:text-xmasGold transition">Tường Điều Ước</a>
-                <a href="#cozy-corner-section" class="hover:text-xmasGold transition">Góc Ấm Áp</a>
+            <nav class="hidden lg:flex items-center justify-center gap-4 xl:gap-6 text-xs xl:text-sm font-medium text-xmasLightGold/90">
+                <a href="#countdown-section" class="hover:text-xmasGold transition whitespace-nowrap">Đếm Ngược</a>
+                <a href="#tree-section" class="hover:text-xmasGold transition whitespace-nowrap">Trang Trí Cây Thông</a>
+                <a href="#card-section" class="hover:text-xmasGold transition whitespace-nowrap">Tạo Thiệp E-Card</a>
+                <a href="#wish-wall-section" class="hover:text-xmasGold transition whitespace-nowrap">Tường Điều Ước</a>
+                <a href="#feedback-section" class="hover:text-xmasGold transition whitespace-nowrap">Đánh Giá & Góp Ý</a>
             </nav>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <div id="visitorGreetingPill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-xmasDeepBlue/90 border border-xmasGold/40 text-xs text-xmasLightGold">
+            <div class="flex items-center gap-2 shrink-0">
+                <div id="visitorGreetingPill" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-xmasDeepBlue/90 border border-xmasGold/40 text-[11px] sm:text-xs text-xmasLightGold whitespace-nowrap">
                     <span>👋</span>
-                    <span>Chào <strong id="visitorDisplayName" class="text-xmasGold font-semibold">Bạn</strong></span>
-                    <button type="button" onclick="openVisitorNameModal()" class="ml-1 text-[10px] underline text-slate-300 hover:text-xmasGold transition" title="Đổi tên hiển thị">
+                    <span>Chào <strong id="visitorDisplayName" class="text-xmasGold font-semibold max-w-[75px] sm:max-w-[110px] truncate inline-block align-bottom">Bạn</strong></span>
+                    <button type="button" onclick="openVisitorNameModal()" class="ml-0.5 text-[10px] underline text-slate-300 hover:text-xmasGold transition whitespace-nowrap" title="Đổi tên hiển thị">
                         Đổi tên
                     </button>
                 </div>
 
-                <button id="musicToggleBtn" type="button" onclick="toggleMusic()" class="flex items-center gap-2 bg-gradient-to-r from-xmasRed to-red-700 hover:from-red-700 hover:to-xmasRed text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg border border-xmasGold/60 transition transform active:scale-95">
-                    <i data-lucide="volume-2" id="musicIcon" class="w-4 h-4 text-xmasGold"></i>
-                    <span id="musicText">Tắt Nhạc</span>
+                <button id="musicToggleBtn" type="button" onclick="toggleMusic()" class="flex items-center gap-1.5 sm:gap-2 bg-gradient-to-r from-xmasRed to-red-700 hover:from-red-700 hover:to-xmasRed text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2 rounded-full shadow-lg border border-xmasGold/60 transition transform active:scale-95 whitespace-nowrap">
+                    <i data-lucide="volume-2" id="musicIcon" class="w-4 h-4 text-xmasGold shrink-0"></i>
+                    <span id="musicText">Bật Nhạc</span>
                 </button>
                 <audio id="bgMusicPlayer" src="giangsinh1.mp3" autoplay loop preload="auto" playsinline></audio>
             </div>
@@ -327,7 +327,7 @@
 
                 <h2 id="countdownTitle" class="font-serif text-lg sm:text-xl text-xmasGold mb-5 flex items-center justify-center gap-2">
                     <i data-lucide="clock" class="w-5 h-5"></i>
-                    <span>Đếm ngược đến Đêm Giáng Sinh 24/12/2026</span>
+                    <span>Đếm ngược đến Ngày Giáng Sinh 25/12/2026</span>
                 </h2>
 
                 <div id="countdownGrid" class="grid grid-cols-4 gap-2.5 sm:gap-5">
@@ -543,41 +543,41 @@
                             <g id="customOrnamentsLayer"></g>
                         </svg>
 
-                        <div class="flex items-end justify-center gap-3 sm:gap-5 -mt-8 sm:-mt-10 relative z-20 px-2">
-                            <button type="button" onclick="openGift(0)" class="gift-box group flex flex-col items-center focus:outline-none">
-                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-red-600 to-red-900 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative">
+                        <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-[360px] sm:max-w-[400px] mx-auto -mt-8 sm:-mt-10 relative z-20 px-1">
+                            <button type="button" id="gift-btn-0" onclick="openGift(0)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-red-600 to-red-900 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative shrink-0">
                                     <div class="w-3 h-full bg-xmasGold absolute"></div>
                                     <div class="h-3 w-full bg-xmasGold absolute"></div>
                                     <span class="relative z-10 text-xl">🎀</span>
                                 </div>
-                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà Bình An</span>
+                                <span class="gift-label w-full text-center text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2 py-1 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition leading-tight">Quà Bình An</span>
                             </button>
 
-                            <button type="button" onclick="openGift(1)" class="gift-box group flex flex-col items-center focus:outline-none">
-                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-emerald-600 to-emerald-950 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative">
-                                    <div class="w-3.5 h-full bg-red-500 absolute"></div>
-                                    <div class="h-3.5 w-full bg-red-500 absolute"></div>
-                                    <span class="relative z-10 text-2xl">✨</span>
+                            <button type="button" id="gift-btn-1" onclick="openGift(1)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-600 to-emerald-950 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative shrink-0">
+                                    <div class="w-3 h-full bg-red-500 absolute"></div>
+                                    <div class="h-3 w-full bg-red-500 absolute"></div>
+                                    <span class="relative z-10 text-xl">✨</span>
                                 </div>
-                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà May Mắn</span>
+                                <span class="gift-label w-full text-center text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2 py-1 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition leading-tight">Quà May Mắn</span>
                             </button>
 
-                            <button type="button" onclick="openGift(2)" class="gift-box group flex flex-col items-center focus:outline-none">
-                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-amber-500 to-yellow-700 rounded-xl border-2 border-white shadow-lg flex items-center justify-center relative">
+                            <button type="button" id="gift-btn-2" onclick="openGift(2)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-amber-500 to-yellow-700 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative shrink-0">
                                     <div class="w-3 h-full bg-red-800 absolute"></div>
                                     <div class="h-3 w-full bg-red-800 absolute"></div>
                                     <span class="relative z-10 text-xl">❤️</span>
                                 </div>
-                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà Yêu Thương</span>
+                                <span class="gift-label w-full text-center text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2 py-1 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition leading-tight">Quà Yêu Thương</span>
                             </button>
 
-                            <button type="button" onclick="openGift(3)" class="gift-box group flex flex-col items-center focus:outline-none">
-                                <div class="w-12 h-14 sm:w-14 sm:h-16 bg-gradient-to-br from-blue-600 to-indigo-950 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative">
-                                    <div class="w-2.5 h-full bg-xmasGold absolute"></div>
-                                    <div class="h-2.5 w-full bg-xmasGold absolute"></div>
-                                    <span class="relative z-10 text-lg">🌟</span>
+                            <button type="button" id="gift-btn-3" onclick="openGift(3)" class="gift-box group flex flex-col items-center focus:outline-none">
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-600 to-indigo-950 rounded-xl border-2 border-xmasGold shadow-lg flex items-center justify-center relative shrink-0">
+                                    <div class="w-3 h-full bg-xmasGold absolute"></div>
+                                    <div class="h-3 w-full bg-xmasGold absolute"></div>
+                                    <span class="relative z-10 text-xl">🌟</span>
                                 </div>
-                                <span class="text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2.5 py-0.5 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition">Quà Thành Công</span>
+                                <span class="gift-label w-full text-center text-[10px] sm:text-xs font-semibold text-xmasLightGold mt-1.5 bg-xmasNavy/80 px-2 py-1 rounded-full border border-xmasGold/30 group-hover:bg-xmasGold group-hover:text-xmasNavy transition leading-tight">Quà Thành Công</span>
                             </button>
                         </div>
                     </div>
@@ -643,7 +643,7 @@
 
                     <div>
                         <label for="recipientInput" class="block text-xs font-semibold uppercase tracking-wider text-xmasGold mb-1.5">2. Tên Người Nhận</label>
-                        <input type="text" id="recipientInput" maxlength="40" placeholder="Ví dụ: Ba Mẹ yêu quý, Minh Anh..." value="Người bạn thân mến" oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
+                        <input type="text" id="recipientInput" maxlength="40" placeholder="Nhập tên người nhận thiệp..." oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
                     </div>
 
                     <div>
@@ -653,12 +653,12 @@
                                 <i data-lucide="wand-2" class="w-3 h-3"></i> Đổi gợi ý hay
                             </button>
                         </div>
-                        <textarea id="messageInput" rows="4" maxlength="230" placeholder="Viết lời chúc của bạn tại đây..." oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold resize-none">Chúc bạn một mùa Giáng Sinh 2026 thật an lành, ấm áp bên những người thương yêu. Mong mọi ước mơ của bạn đều sẽ tỏa sáng rực rỡ trong năm mới!</textarea>
+                        <textarea id="messageInput" rows="4" maxlength="230" placeholder="Nhập lời chúc Giáng Sinh của bạn..." oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold resize-none"></textarea>
                     </div>
 
                     <div>
                         <label for="senderInput" class="block text-xs font-semibold uppercase tracking-wider text-xmasGold mb-1.5">4. Tên Người Gửi</label>
-                        <input type="text" id="senderInput" maxlength="35" placeholder="Tên của bạn..." value="Thân mến từ tôi" oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
+                        <input type="text" id="senderInput" maxlength="35" placeholder="Nhập tên người gửi thiệp..." oninput="updateCardPreview()" class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -691,7 +691,7 @@
                         </div>
 
                         <div class="flex items-end justify-between pt-4 border-t border-xmasGold/25">
-                            <div class="text-xs text-xmasGold/80 tracking-widest">24 • 12 • 2026</div>
+                            <div class="text-xs text-xmasGold/80 tracking-widest">25 • 12 • 2026</div>
                             <div class="text-right">
                                 <span class="text-[11px] uppercase tracking-widest opacity-75 block">Thân gửi,</span>
                                 <span id="previewSender" class="font-serif font-bold text-base sm:text-lg text-xmasGold">Thân mến từ tôi</span>
@@ -737,12 +737,12 @@
 
                     <div>
                         <label for="wishAuthorInput" class="block text-xs font-medium text-slate-300 mb-1">Tên của bạn / Biệt danh</label>
-                        <input type="text" id="wishAuthorInput" required maxlength="30" placeholder="Ví dụ: Phúc, Gia đình nhỏ..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
+                        <input type="text" id="wishAuthorInput" required maxlength="30" placeholder="Nhập tên hoặc biệt danh của bạn..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
                     </div>
 
                     <div>
                         <label for="wishContentInput" class="block text-xs font-medium text-slate-300 mb-1">Điều ước hoặc lời nhắn</label>
-                        <textarea id="wishContentInput" required rows="3" maxlength="180" placeholder="Ước cho cả nhà luôn mạnh khỏe, bình an và một năm 2027 rực rỡ..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold resize-none"></textarea>
+                        <textarea id="wishContentInput" required rows="3" maxlength="180" placeholder="Nhập điều ước hoặc lời nhắn muốn gửi..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold resize-none"></textarea>
                     </div>
 
                     <div>
@@ -789,106 +789,72 @@
                     </button>
                 </form>
 
+                <!-- Lưới hiển thị các thẻ điều ước đồng bộ -->
                 <div class="lg:col-span-8">
-                    <div id="wishWallGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[480px] overflow-y-auto pr-1 custom-scrollbar"></div>
+                    <div id="wishWallGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[540px] overflow-y-auto pr-1 custom-scrollbar">
+                        <div class="col-span-1 sm:col-span-2 flex flex-col items-center justify-center text-center py-14 px-6 rounded-2xl bg-xmasNavy/50 border border-dashed border-xmasGold/35 space-y-3">
+                            <div class="text-5xl animate-float">🎄✨</div>
+                            <h4 class="font-serif text-lg sm:text-xl font-semibold text-xmasGold">Đang Tải Bức Tường Điều Ước...</h4>
+                            <p class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed">Kết nối đến không gian điều ước Giáng Sinh 2026...</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- 5. GÓC ẤM ÁP -->
-        <section id="cozy-corner-section" class="space-y-8">
-            <div class="text-center max-w-2xl mx-auto space-y-2">
-                <span class="text-xs uppercase tracking-[0.2em] text-xmasGold font-semibold">Góc Nhỏ Đêm Đông</span>
+        <!-- 5. ĐÁNH GIÁ TRẢI NGHIỆM & GÓP Ý -->
+        <section id="feedback-section" class="glass-navy rounded-3xl p-6 sm:p-10">
+            <div class="text-center max-w-2xl mx-auto mb-8 space-y-2.5">
+                <span class="text-xs uppercase tracking-[0.2em] text-xmasGold font-semibold">Góc Cảm Nhận & Góp Ý</span>
                 <h2 class="font-serif text-2xl sm:text-4xl font-bold text-white">
-                    Gợi Ý Ấm Áp Cho Đêm Giáng Sinh
+                    Chấm Điểm Trải Nghiệm Giáng Sinh 2026
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-300">
-                    Chạm vào từng tấm thẻ bên dưới để khám phá công thức đồ uống, bánh ngọt và danh sách phim Giáng Sinh kinh điển để thưởng thức cùng người thân.
+                    Bạn thấy không gian Giáng Sinh 2026 thế nào? Hãy chấm điểm và để lại góp ý để trang web ngày càng hoàn thiện hơn nhé!
                 </p>
+                <div class="pt-1">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-xmasRed/45 border border-xmasGold/40 text-xs font-semibold text-xmasLightGold">
+                        <span>🧧</span>
+                        <span>Bật mí: Phiên bản <strong class="text-xmasGold">Web Tết 2027</strong> sẽ chính thức triển khai khi trang đạt <strong class="text-xmasGold">100 lượt xem</strong>!</span>
+                    </div>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="flip-card cursor-pointer" onclick="this.classList.toggle('flipped')">
-                    <div class="flip-card-inner">
-                        <div class="flip-card-front glass-card-red p-6 flex flex-col items-center justify-center text-center border-2 border-xmasGold/40">
-                            <span class="text-5xl mb-4 animate-float">☕</span>
-                            <span class="text-[11px] uppercase tracking-widest text-xmasGold font-semibold mb-1">Công Thức Đồ Uống</span>
-                            <h3 class="font-serif text-2xl font-bold text-white mb-3">Ca Cao Nóng Kẹo Dẻo</h3>
-                            <p class="text-xs text-slate-200/85 mb-5">Thức uống béo ngậy, ấm nồng cho những buổi tối se lạnh cuối năm.</p>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-xmasGold bg-black/30 px-3.5 py-1.5 rounded-full border border-xmasGold/30">
-                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm để xem công thức
-                            </span>
-                        </div>
-                        <div class="flip-card-back glass-navy p-6 flex flex-col justify-between border-2 border-xmasGold">
-                            <div>
-                                <h4 class="font-serif text-lg font-bold text-xmasGold mb-2 flex items-center gap-2">
-                                    <span>☕</span> Cách Pha Nhanh (5 Phút)
-                                </h4>
-                                <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
-                                    <li><strong>Nguyên liệu:</strong> 250ml sữa tươi không đường, 2 thìa bột ca cao nguyên chất, 30g socola đen, 1 thìa đường nâu.</li>
-                                    <li><strong>Thực hiện:</strong> Đun ấm sữa trên lửa nhỏ (không sôi bùng), khuấy tan bột ca cao, đường và socola đen cho sánh mịn.</li>
-                                    <li><strong>Thưởng thức:</strong> Rót ra cốc, thả thêm vài viên kẹo dẻo Marshmallow và rắc chút bột quế.</li>
-                                </ul>
-                            </div>
-                            <span class="text-[11px] text-xmasGold/80 text-center pt-2 border-t border-white/10">Chạm lại để úp thẻ</span>
-                        </div>
-                    </div>
-                </div>
+            <div class="max-w-xl mx-auto">
+                <!-- Form gửi đánh giá & góp ý -->
+                <form id="feedbackForm" class="bg-xmasNavy/75 p-5 sm:p-7 rounded-2xl border border-xmasGold/25 space-y-4">
+                    <h3 class="font-serif text-lg text-xmasGold font-semibold flex items-center gap-2">
+                        <i data-lucide="star" class="w-4 h-4"></i>
+                        <span>Gửi Đánh Giá Của Bạn</span>
+                    </h3>
 
-                <div class="flip-card cursor-pointer" onclick="this.classList.toggle('flipped')">
-                    <div class="flip-card-inner">
-                        <div class="flip-card-front glass-navy p-6 flex flex-col items-center justify-center text-center border-2 border-xmasGold/40">
-                            <span class="text-5xl mb-4 animate-float">🍪</span>
-                            <span class="text-[11px] uppercase tracking-widest text-xmasGold font-semibold mb-1">Bánh Ngọt Lễ Hội</span>
-                            <h3 class="font-serif text-2xl font-bold text-white mb-3">Bánh Quy Gừng Truyền Thống</h3>
-                            <p class="text-xs text-slate-200/85 mb-5">Mùi thơm dịu của gừng, quế và mật ong lan tỏa khắp gian bếp.</p>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-xmasGold bg-black/30 px-3.5 py-1.5 rounded-full border border-xmasGold/30">
-                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm để xem công thức
-                            </span>
-                        </div>
-                        <div class="flip-card-back glass-card-red p-6 flex flex-col justify-between border-2 border-xmasGold">
-                            <div>
-                                <h4 class="font-serif text-lg font-bold text-xmasGold mb-2 flex items-center gap-2">
-                                    <span>🍪</span> Bí Quyết Bánh Giòn Thơm
-                                </h4>
-                                <ul class="text-xs text-slate-100 space-y-1.5 list-disc pl-4 leading-relaxed">
-                                    <li><strong>Nguyên liệu:</strong> 200g bột mì, 60g bơ lạt, 50g mật ong, 1 lòng đỏ trứng, 1 thìa bột gừng & bột quế.</li>
-                                    <li><strong>Thực hiện:</strong> Trộn đều bơ, mật ong, trứng rồi rây bột và gia vị vào nhào mịn. Cán mỏng 4mm và cắt hình người tuyết, cây thông.</li>
-                                    <li><strong>Nướng bánh:</strong> Nướng ở 175°C trong 10–12 phút, để nguội rồi vẽ trang trí bằng kem đường.</li>
-                                </ul>
-                            </div>
-                            <span class="text-[11px] text-xmasGold/80 text-center pt-2 border-t border-white/10">Chạm lại để úp thẻ</span>
-                        </div>
+                    <div>
+                        <label for="feedbackNameInput" class="block text-xs font-medium text-slate-300 mb-1">Tên của bạn</label>
+                        <input type="text" id="feedbackNameInput" required maxlength="30" placeholder="Nhập tên hoặc biệt danh..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold">
                     </div>
-                </div>
 
-                <div class="flip-card cursor-pointer" onclick="this.classList.toggle('flipped')">
-                    <div class="flip-card-inner">
-                        <div class="flip-card-front glass-card-red p-6 flex flex-col items-center justify-center text-center border-2 border-xmasGold/40">
-                            <span class="text-5xl mb-4 animate-float">🎬</span>
-                            <span class="text-[11px] uppercase tracking-widest text-xmasGold font-semibold mb-1">Gợi Ý Giải Trí</span>
-                            <h3 class="font-serif text-2xl font-bold text-white mb-3">Top Phim Giáng Sinh Ấm Áp</h3>
-                            <p class="text-xs text-slate-200/85 mb-5">Những bộ phim ý nghĩa để quây quần xem cùng gia đình và bạn bè.</p>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-xmasGold bg-black/30 px-3.5 py-1.5 rounded-full border border-xmasGold/30">
-                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm để xem danh sách
-                            </span>
-                        </div>
-                        <div class="flip-card-back glass-navy p-6 flex flex-col justify-between border-2 border-xmasGold">
-                            <div>
-                                <h4 class="font-serif text-lg font-bold text-xmasGold mb-2 flex items-center gap-2">
-                                    <span>🎬</span> 4 Bộ Phim Không Thể Bỏ Lỡ
-                                </h4>
-                                <ul class="text-xs text-slate-200 space-y-2 leading-relaxed">
-                                    <li><strong>1. Klaus (2019):</strong> Hoạt hình tuyệt đẹp và xúc động về nguồn gốc ông già Noel.</li>
-                                    <li><strong>2. Home Alone (Ở Nhà Một Mình):</strong> Hài hước kinh điển gắn liền với tuổi thơ.</li>
-                                    <li><strong>3. The Polar Express:</strong> Chuyến tàu tốc hành kỳ diệu đến Bắc Cực đêm Giáng Sinh.</li>
-                                    <li><strong>4. Last Christmas:</strong> Nhẹ nhàng, lãng mạn cùng giai điệu Giáng Sinh bất hủ.</li>
-                                </ul>
-                            </div>
-                            <span class="text-[11px] text-xmasGold/80 text-center pt-2 border-t border-white/10">Chạm lại để úp thẻ</span>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Chấm điểm trang web (1 – 5 sao)</label>
+                        <div class="flex items-center gap-1.5" id="starRatingSelector">
+                            <button type="button" data-star="1" class="star-rate-btn text-2xl sm:text-3xl transition transform hover:scale-110 text-xmasGold" aria-label="1 sao">★</button>
+                            <button type="button" data-star="2" class="star-rate-btn text-2xl sm:text-3xl transition transform hover:scale-110 text-xmasGold" aria-label="2 sao">★</button>
+                            <button type="button" data-star="3" class="star-rate-btn text-2xl sm:text-3xl transition transform hover:scale-110 text-xmasGold" aria-label="3 sao">★</button>
+                            <button type="button" data-star="4" class="star-rate-btn text-2xl sm:text-3xl transition transform hover:scale-110 text-xmasGold" aria-label="4 sao">★</button>
+                            <button type="button" data-star="5" class="star-rate-btn text-2xl sm:text-3xl transition transform hover:scale-110 text-xmasGold" aria-label="5 sao">★</button>
+                            <span id="selectedStarLabel" class="ml-2 text-xs font-semibold text-xmasLightGold">5/5 • Tuyệt vời!</span>
                         </div>
                     </div>
-                </div>
+
+                    <div>
+                        <label for="feedbackCommentInput" class="block text-xs font-medium text-slate-300 mb-1">Cảm nhận hoặc góp ý thêm (không bắt buộc)</label>
+                        <textarea id="feedbackCommentInput" rows="3" maxlength="200" placeholder="Chia sẻ cảm nhận của bạn về giao diện, âm nhạc hoặc tính năng..." class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-xmasGold/30 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-xmasGold resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" id="submitFeedbackBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold disabled:opacity-60 text-xmasNavy font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span id="submitFeedbackBtnText">Gửi Đánh Giá</span>
+                    </button>
+                </form>
             </div>
         </section>
 
@@ -900,53 +866,48 @@
     </footer>
 
     <!-- Modal Hộp Quà -->
-    <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div id="giftModal" onclick="if (event.target === this) closeGiftModal();" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="glass-card-red max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold">
-            <button type="button" onclick="closeGiftModal()" class="absolute top-4 right-4 text-slate-300 hover:text-white p-1" aria-label="Đóng hộp quà">
-                <i data-lucide="x" class="w-6 h-6"></i>
+            <button type="button" onclick="event.stopPropagation(); closeGiftModal();" class="absolute top-4 right-4 z-20 text-slate-300 hover:text-white p-2 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Đóng hộp quà">
+                <i data-lucide="x" class="w-6 h-6 pointer-events-none"></i>
             </button>
             <div id="giftModalEmoji" class="text-6xl mb-4 animate-bounce">🎁</div>
             <h3 id="giftModalTitle" class="font-serif text-2xl font-bold text-xmasGold mb-3">Lời Chúc Bình An</h3>
             <p id="giftModalText" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-6">
                 Nội dung lời chúc sẽ hiển thị ở đây.
             </p>
-            <button type="button" onclick="closeGiftModal()" class="px-6 py-2.5 rounded-full bg-xmasGold text-xmasNavy font-bold text-sm hover:bg-amber-300 transition shadow-md">
-                Nhận Lời Chúc ❤️
-            </button>
-        </div>
-    </div>
-
-    <!-- Toast -->
-    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-xmasDeepBlue border border-xmasGold text-white px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium max-w-sm">
-        <span id="toastIcon">✨</span>
-        <span id="toastMessage">Thông báo</span>
-    </div>
-
-    <!-- Modal Đặc Biệt Khi Đếm Ngược Về 0 -->
-    <div id="zeroSpecialModal" onclick="if (event.target === this) closeZeroSpecialModal();" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="glass-navy max-w-lg w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold space-y-5">
-            <button type="button" id="closeZeroSpecialBtn" onclick="closeZeroSpecialModal()" class="absolute top-4 right-4 z-10 text-slate-300 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Đóng điều đặc biệt">
-                <i data-lucide="x" class="w-6 h-6 pointer-events-none"></i>
-            </button>
-            <div class="text-6xl animate-float">🌟🎄✨</div>
-            <div class="space-y-1">
-                <span class="text-[11px] uppercase tracking-[0.22em] text-xmasGold font-semibold">Khoảnh Khắc Kỳ Diệu</span>
-                <h3 class="font-script text-4xl sm:text-5xl text-xmasGold drop-shadow">
-                    Chúc Mừng Giáng Sinh 2026!
-                </h3>
-            </div>
-            <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
-                Đồng hồ đã điểm đúng khoảnh khắc thiêng liêng! Chúc bạn cùng những người thân yêu một mùa Giáng Sinh ngập tràn phép màu, bình an viên mãn và một năm mới 2027 rực rỡ trên mọi hành trình.
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <a href="#wish-wall-section" onclick="closeZeroSpecialModal()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-xmasRed to-red-700 hover:from-red-700 hover:to-xmasRed text-white font-bold text-xs sm:text-sm border border-xmasGold/60 shadow-lg transition">
-                    ✍️ Gửi Điều Ước Ngay
-                </a>
-                <button type="button" onclick="closeZeroSpecialModal()" class="px-5 py-2.5 rounded-full bg-xmasGold text-xmasNavy font-bold text-xs sm:text-sm hover:bg-amber-300 transition shadow-md">
-                    Tận Hưởng Đêm Đông ❤️
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button type="button" id="claimGiftBtn" onclick="claimCurrentGift()" class="px-6 py-2.5 rounded-full bg-xmasGold text-xmasNavy font-bold text-sm hover:bg-amber-300 transition shadow-md cursor-pointer">
+                    Nhận Lời Chúc ❤️
+                </button>
+                <button type="button" onclick="useGiftAsCardWish()" class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-xmasLightGold border border-xmasGold/40 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                    Đưa Vào Thiệp 💌
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- Modal Khoảnh Khắc Giáng Sinh 00:00 -->
+    <div id="zeroSpecialModal" onclick="if (event.target === this) closeZeroSpecialModal();" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card-red max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative shadow-2xl border-2 border-xmasGold space-y-4">
+            <button type="button" id="closeZeroSpecialBtn" onclick="event.stopPropagation(); closeZeroSpecialModal();" class="absolute top-4 right-4 z-20 text-slate-300 hover:text-white p-2 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Đóng chúc mừng">
+                <i data-lucide="x" class="w-6 h-6 pointer-events-none"></i>
+            </button>
+            <div class="text-6xl animate-bounce">🎄✨</div>
+            <h3 class="font-script text-4xl text-xmasGold">Merry Christmas 2026!</h3>
+            <p class="text-sm text-slate-100 leading-relaxed">
+                Chúc mừng Giáng Sinh 25/12/2026! Chúc bạn và những người thân yêu một mùa lễ hội tràn ngập bình an, ấm áp và hạnh phúc!
+            </p>
+            <button type="button" onclick="closeZeroSpecialModal()" class="px-6 py-2.5 rounded-full bg-xmasGold text-xmasNavy font-bold text-sm hover:bg-amber-300 transition shadow-md cursor-pointer">
+                Tuyệt Vời 🎄
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Thông Báo -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-xmasDeepBlue/95 border border-xmasGold text-white px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium backdrop-blur-md">
+        <span id="toastIcon" class="text-lg">✨</span>
+        <span id="toastMessage">Thông báo</span>
     </div>
 
     <script>
@@ -955,11 +916,11 @@
         const VISITOR_NAME_STORAGE_KEY = 'xmas2026_visitor_name';
 
         function getStoredVisitorName() {
-            return (
-                sessionStorage.getItem(VISITOR_NAME_STORAGE_KEY) ||
-                localStorage.getItem(VISITOR_NAME_STORAGE_KEY) ||
-                ''
-            ).trim();
+            try {
+                return (sessionStorage.getItem(VISITOR_NAME_STORAGE_KEY) || localStorage.getItem(VISITOR_NAME_STORAGE_KEY) || '').trim();
+            } catch (_) {
+                return '';
+            }
         }
 
         function applyVisitorNameToUi(name) {
@@ -968,6 +929,7 @@
             const nameSpan = document.getElementById('visitorDisplayName');
             const heroGreeting = document.getElementById('heroPersonalGreeting');
             const wishAuthorInput = document.getElementById('wishAuthorInput');
+            const feedbackNameInput = document.getElementById('feedbackNameInput');
             const senderInput = document.getElementById('senderInput');
 
             if (cleanName) {
@@ -979,10 +941,7 @@
                 if (heroGreeting) {
                     heroGreeting.textContent = `Chào ${cleanName}! Dưới bầu trời đêm lung linh ánh sao và tuyết trắng, chúc bạn cùng những người thân yêu một mùa Giáng Sinh 2026 ngập tràn bình an, tiếng cười và thật nhiều kỷ niệm ngọt ngào.`;
                 }
-                if (wishAuthorInput && !wishAuthorInput.value.trim()) {
-                    wishAuthorInput.value = cleanName;
-                }
-                if (senderInput && (senderInput.value === 'Thân mến từ tôi' || !senderInput.value.trim())) {
+                if (senderInput && !senderInput.value.trim()) {
                     senderInput.value = cleanName;
                     if (typeof updateCardPreview === 'function') updateCardPreview();
                 }
@@ -993,7 +952,6 @@
         }
 
         function openVisitorNameModal() {
-            if (!isReleasedNow()) return;
             const modal = document.getElementById('visitorNameModal');
             const input = document.getElementById('visitorNameInput');
             if (!modal) return;
@@ -1043,8 +1001,10 @@
                         showToast('⚠️', 'Vui lòng nhập tên của bạn trước khi tiếp tục nhé!');
                         return;
                     }
-                    sessionStorage.setItem(VISITOR_NAME_STORAGE_KEY, name);
-                    localStorage.setItem(VISITOR_NAME_STORAGE_KEY, name);
+                    try {
+                        sessionStorage.setItem(VISITOR_NAME_STORAGE_KEY, name);
+                        localStorage.setItem(VISITOR_NAME_STORAGE_KEY, name);
+                    } catch (_) {}
                     applyVisitorNameToUi(name);
                     closeVisitorNameModal();
 
@@ -1152,7 +1112,7 @@
         function toggleMusic() {
             const audioEl = getAudioPlayer();
             if (!audioEl || !audioEl.src) {
-                showToast('🎵', 'Hãy cập nhật link hoặc dữ liệu .mp3 vào DEFAULT_MP3_URL nhé!');
+                showToast('🎵', 'Hãy kiểm tra tệp nhạc nền giangsinh1.mp3 nhé!');
                 return;
             }
             audioEl.volume = 0.7;
@@ -1244,19 +1204,22 @@
             } catch (_) {}
         }
 
-        const XMAS_RELEASE_DATE = new Date(2026, 11, 24, 0, 0, 0);
-        const RELEASE_DAYS_BEFORE = 7;
-        const RELEASE_OPEN_DATE = new Date(XMAS_RELEASE_DATE.getTime() - RELEASE_DAYS_BEFORE * 24 * 60 * 60 * 1000);
+        const RELEASE_OPEN_DATE = new Date(2026, 11, 25, 0, 0, 0);
         const PREVIEW_BYPASS_KEY = 'xmas2026_preview_unlocked';
         let adminForceOpen = false;
         let adminForceClose = false;
         let configuredPreviewHash = '';
+        let wasGateOpenPreviously = new Date() >= RELEASE_OPEN_DATE;
 
         async function hashPreviewCodeSha256(plainText) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode((plainText || '').trim());
-            const digest = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            const normalized = (plainText || '').trim();
+            if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(normalized);
+                const digest = await crypto.subtle.digest('SHA-256', data);
+                return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            }
+            throw new Error('Trình duyệt không hỗ trợ SHA-256.');
         }
 
         function setConfiguredPreviewHash(hashValue) {
@@ -1264,39 +1227,34 @@
         }
         window.setConfiguredPreviewHash = setConfiguredPreviewHash;
 
+        function setAdminGateState(forceOpen, forceClose) {
+            const wasClosed = adminForceClose;
+            adminForceOpen = forceOpen === true;
+            adminForceClose = forceClose === true;
+            if (adminForceClose && !wasClosed) {
+                try {
+                    sessionStorage.removeItem(PREVIEW_BYPASS_KEY);
+                } catch (_) {}
+            }
+            updateReleaseGate();
+        }
+        window.setAdminGateState = setAdminGateState;
+
         function isReleasedNow() {
-            const timeReached = new Date() >= RELEASE_OPEN_DATE;
-            if (timeReached) {
-                return true;
-            }
+            if (new Date() >= RELEASE_OPEN_DATE) return true;
             if (adminForceClose === true) {
-                return sessionStorage.getItem(PREVIEW_BYPASS_KEY) === 'admin_lock_override';
+                try {
+                    return sessionStorage.getItem(PREVIEW_BYPASS_KEY) === 'admin_lock_override';
+                } catch (_) {
+                    return false;
+                }
             }
-            if (sessionStorage.getItem(PREVIEW_BYPASS_KEY) === '1') return true;
+            try {
+                if (sessionStorage.getItem(PREVIEW_BYPASS_KEY) === '1') return true;
+            } catch (_) {}
             if (adminForceOpen === true) return true;
             return false;
         }
-
-        function setAdminGateState(forceOpen, forceClose) {
-            const wasOpen = isReleasedNow();
-            const wasClosed = adminForceClose;
-            if (new Date() >= RELEASE_OPEN_DATE) {
-                adminForceOpen = true;
-                adminForceClose = false;
-            } else {
-                adminForceOpen = forceOpen === true;
-                adminForceClose = forceClose === true;
-            }
-            if (adminForceClose && !wasClosed) {
-                sessionStorage.removeItem(PREVIEW_BYPASS_KEY);
-            }
-            updateReleaseGate();
-            const nowOpen = isReleasedNow();
-            if (!wasOpen && nowOpen && typeof window.syncVisitorGateAfterRelease === 'function') {
-                window.syncVisitorGateAfterRelease();
-            }
-        }
-        window.setAdminGateState = setAdminGateState;
 
         function updateReleaseGate() {
             const overlay = document.getElementById('releaseGateOverlay');
@@ -1306,33 +1264,48 @@
             const descEl = document.getElementById('releaseDescriptionText');
 
             if (adminForceClose) {
-                if (badgeEl) badgeEl.textContent = '🔒 Trang Web Đang Khóa';
+                if (badgeEl) badgeEl.textContent = '🔒 Tạm Đóng Cửa • Đang Bảo Trì / Tạm Khóa';
                 if (labelEl) labelEl.textContent = 'Trang web hiện đang hoàn thiện';
-                if (descEl) descEl.textContent = 'Hãy quay lại vào ngày 17/12/2026 để trải nghiệm nha! Cảm ơn rất nhiều!!';
+                if (descEl) descEl.textContent = 'Đúng 00:00 ngày 25/12/2026 trang web sẽ tự động mở cửa để bạn trải nghiệm nhé!';
             } else {
-                if (badgeEl) badgeEl.textContent = '⏳ Sắp Ra Mắt • 1 Tuần Trước Giáng Sinh';
-                if (labelEl) labelEl.textContent = 'Chính thức mở cửa vào 00:00 ngày 17/12/2026';
-                if (descEl) descEl.textContent = 'Món quà Giáng Sinh này đang được hoàn thiện những ánh đèn cuối cùng. Hãy quay lại đúng 1 tuần trước Giáng Sinh để cùng trang trí cây thông, tạo thiệp và gửi điều ước nhé!';
+                if (badgeEl) badgeEl.textContent = '⏳ Sắp Ra Mắt • Đêm Giáng Sinh 2026';
+                if (labelEl) labelEl.textContent = 'Tự động mở cửa vào 00:00 ngày 25/12/2026';
+                if (descEl) descEl.textContent = 'Món quà Giáng Sinh này đang được hoàn thiện những ánh đèn cuối cùng. Đúng 00:00 ngày 25/12/2026 trang web sẽ tự động mở cửa để cùng trang trí cây thông, tạo thiệp và gửi điều ước nhé!';
             }
 
-            if (isReleasedNow()) {
+            const nowOpen = isReleasedNow();
+            if (nowOpen) {
                 overlay.classList.add('hidden');
                 overlay.classList.remove('flex');
                 const visitorModal = document.getElementById('visitorNameModal');
                 const visitorHidden = !visitorModal || visitorModal.classList.contains('hidden');
                 if (visitorHidden) document.body.classList.remove('overflow-hidden');
+
+                if (!wasGateOpenPreviously) {
+                    wasGateOpenPreviously = true;
+                    syncVisitorGateAfterRelease();
+                    initAutoPlayMusic();
+                    if (new Date() >= RELEASE_OPEN_DATE) {
+                        triggerSpecialZeroMoment();
+                    }
+                }
                 return;
             }
 
+            wasGateOpenPreviously = false;
             overlay.classList.remove('hidden');
             overlay.classList.add('flex');
             document.body.classList.add('overflow-hidden');
 
             const remaining = Math.max(0, RELEASE_OPEN_DATE - new Date());
-            document.getElementById('relDays').textContent = String(Math.floor(remaining / (1000 * 60 * 60 * 24))).padStart(2, '0');
-            document.getElementById('relHours').textContent = String(Math.floor((remaining / (1000 * 60 * 60)) % 24)).padStart(2, '0');
-            document.getElementById('relMinutes').textContent = String(Math.floor((remaining / 1000 / 60) % 60)).padStart(2, '0');
-            document.getElementById('relSeconds').textContent = String(Math.floor((remaining / 1000) % 60)).padStart(2, '0');
+            const relDaysEl = document.getElementById('relDays');
+            const relHoursEl = document.getElementById('relHours');
+            const relMinutesEl = document.getElementById('relMinutes');
+            const relSecondsEl = document.getElementById('relSeconds');
+            if (relDaysEl) relDaysEl.textContent = String(Math.floor(remaining / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            if (relHoursEl) relHoursEl.textContent = String(Math.floor((remaining / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+            if (relMinutesEl) relMinutesEl.textContent = String(Math.floor((remaining / 1000 / 60) % 60)).padStart(2, '0');
+            if (relSecondsEl) relSecondsEl.textContent = String(Math.floor((remaining / 1000) % 60)).padStart(2, '0');
         }
         window.updateReleaseGate = updateReleaseGate;
 
@@ -1355,7 +1328,9 @@
                 }
                 const enteredHash = await hashPreviewCodeSha256(entered);
                 if (enteredHash === configuredPreviewHash) {
-                    sessionStorage.setItem(PREVIEW_BYPASS_KEY, adminForceClose === true ? 'admin_lock_override' : '1');
+                    try {
+                        sessionStorage.setItem(PREVIEW_BYPASS_KEY, adminForceClose === true ? 'admin_lock_override' : '1');
+                    } catch (_) {}
                     if (input) input.value = '';
                     updateReleaseGate();
                     syncVisitorGateAfterRelease();
@@ -1371,6 +1346,7 @@
                 if (submitBtn) submitBtn.disabled = false;
             }
         }
+        window.unlockPreviewWithCode = unlockPreviewWithCode;
 
         setInterval(updateReleaseGate, 1000);
         updateReleaseGate();
@@ -1380,16 +1356,6 @@
         function triggerSpecialZeroMoment() {
             if (hasTriggeredZeroSpecial) return;
             hasTriggeredZeroSpecial = true;
-
-            if (typeof adminForceClose !== 'undefined' && adminForceClose) {
-                adminForceClose = false;
-                adminForceOpen = true;
-                updateReleaseGate();
-                if (typeof window.syncVisitorGateAfterRelease === 'function') {
-                    window.syncVisitorGateAfterRelease();
-                }
-            }
-
             if (typeof lightsOn !== 'undefined' && !lightsOn) toggleTreeLights();
             if (typeof autoDecorateTree === 'function') autoDecorateTree();
             const modal = document.getElementById('zeroSpecialModal');
@@ -1431,15 +1397,19 @@
 
         function updateCountdown() {
             const now = new Date();
-            const xmasEve2026 = new Date(2026, 11, 24, 0, 0, 0);
+            const xmasDay2026 = new Date(2026, 11, 25, 0, 0, 0);
             const xmasDayEnd2026 = new Date(2026, 11, 25, 23, 59, 59);
-            const diff = xmasEve2026 - now;
+            const diff = xmasDay2026 - now;
             const zeroBanner = document.getElementById('countdownZeroBanner');
+            const titleEl = document.getElementById('countdownTitle');
 
             if (diff <= 0 && now <= xmasDayEnd2026) {
-                document.getElementById('countdownTitle').innerHTML = '<span>🎄 Chúc Mừng Đêm Giáng Sinh 24/12/2026 An Lành! 🎄</span>';
+                if (titleEl) {
+                    titleEl.innerHTML = '<span>🎄 Chúc Mừng Ngày Giáng Sinh 25/12/2026 An Lành! 🎄</span>';
+                }
                 ['days', 'hours', 'minutes', 'seconds'].forEach(id => {
-                    document.getElementById(id).textContent = '00';
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = '00';
                 });
                 if (zeroBanner) zeroBanner.classList.remove('hidden');
                 triggerSpecialZeroMoment();
@@ -1447,13 +1417,18 @@
             }
 
             if (zeroBanner) zeroBanner.classList.add('hidden');
-            const target = diff > 0 ? xmasEve2026 : new Date(now.getFullYear() + 1, 11, 24, 0, 0, 0);
+            const target = diff > 0 ? xmasDay2026 : new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
             const remaining = target - now;
 
-            document.getElementById('days').textContent = String(Math.floor(remaining / (1000 * 60 * 60 * 24))).padStart(2, '0');
-            document.getElementById('hours').textContent = String(Math.floor((remaining / (1000 * 60 * 60)) % 24)).padStart(2, '0');
-            document.getElementById('minutes').textContent = String(Math.floor((remaining / 1000 / 60) % 60)).padStart(2, '0');
-            document.getElementById('seconds').textContent = String(Math.floor((remaining / 1000) % 60)).padStart(2, '0');
+            const daysEl = document.getElementById('days');
+            const hoursEl = document.getElementById('hours');
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
+
+            if (daysEl) daysEl.textContent = String(Math.floor(remaining / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            if (hoursEl) hoursEl.textContent = String(Math.floor((remaining / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+            if (minutesEl) minutesEl.textContent = String(Math.floor((remaining / 1000 / 60) % 60)).padStart(2, '0');
+            if (secondsEl) secondsEl.textContent = String(Math.floor((remaining / 1000) % 60)).padStart(2, '0');
         }
         setInterval(updateCountdown, 1000);
         updateCountdown();
@@ -1558,23 +1533,28 @@
 
         function updateOrnamentCounter() {
             const layer = document.getElementById('customOrnamentsLayer');
+            if (!layer) return;
             customOrnamentCount = layer.children.length;
-            document.getElementById('ornamentCountBadge').textContent = `Đã treo: ${customOrnamentCount} món`;
+            const badge = document.getElementById('ornamentCountBadge');
+            if (badge) badge.textContent = `Đã treo: ${customOrnamentCount} món`;
         }
 
-        function placeOrnamentAtSvgCoords(svgX, svgY, emoji) {
+        function placeOrnamentAtSvgCoords(svgX, svgY, emoji, options = {}) {
             const clampedY = Math.max(85, Math.min(375, svgY));
             const halfWidthAtY = ((clampedY - 48) / (378 - 48)) * 125;
             const clampedX = Math.max(200 - halfWidthAtY, Math.min(200 + halfWidthAtY, svgX));
             const layer = document.getElementById('customOrnamentsLayer');
+            if (!layer) return;
+            const fontSize = options.size || 22;
             const textEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            textEl.setAttribute('x', clampedX);
-            textEl.setAttribute('y', clampedY);
-            textEl.setAttribute('font-size', '22');
+            textEl.setAttribute('x', clampedX.toFixed(1));
+            textEl.setAttribute('y', clampedY.toFixed(1));
+            textEl.setAttribute('font-size', String(fontSize));
             textEl.setAttribute('text-anchor', 'middle');
             textEl.setAttribute('dominant-baseline', 'central');
             textEl.style.cursor = 'pointer';
             textEl.style.userSelect = 'none';
+            textEl.style.filter = 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55))';
             textEl.textContent = emoji;
             textEl.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -1583,7 +1563,121 @@
             });
             layer.appendChild(textEl);
             updateOrnamentCounter();
-            playMusicBoxTone(NOTES.G5, 0.14);
+            if (!options.silent) {
+                playMusicBoxTone(NOTES.G5, 0.14);
+            }
+        }
+
+        let autoDecoratePresetIndex = 0;
+
+        const AUTO_DECORATE_PRESETS = [
+            {
+                name: 'Cổ Điển Rực Rỡ',
+                slots: [
+                    { x: 184, y: 102, emoji: '🟡', size: 17 },
+                    { x: 216, y: 104, emoji: '🔴', size: 17 },
+                    { x: 162, y: 156, emoji: '🔔', size: 19 },
+                    { x: 200, y: 146, emoji: '🎀', size: 19 },
+                    { x: 238, y: 158, emoji: '🔔', size: 19 },
+                    { x: 132, y: 228, emoji: '🔴', size: 21 },
+                    { x: 176, y: 206, emoji: '❄️', size: 20 },
+                    { x: 224, y: 208, emoji: '🟡', size: 20 },
+                    { x: 268, y: 230, emoji: '🔴', size: 21 },
+                    { x: 142, y: 274, emoji: '🍬', size: 20 },
+                    { x: 200, y: 256, emoji: '🎀', size: 22 },
+                    { x: 258, y: 274, emoji: '🍬', size: 20 },
+                    { x: 102, y: 334, emoji: '🟡', size: 22 },
+                    { x: 152, y: 318, emoji: '🔔', size: 22 },
+                    { x: 212, y: 314, emoji: '🔴', size: 22 },
+                    { x: 296, y: 336, emoji: '🟡', size: 22 },
+                    { x: 112, y: 368, emoji: '🧦', size: 21 },
+                    { x: 168, y: 360, emoji: '🕯️', size: 21 },
+                    { x: 234, y: 362, emoji: '🕯️', size: 21 },
+                    { x: 274, y: 368, emoji: '🧦', size: 21 }
+                ]
+            },
+            {
+                name: 'Băng Tuyết & Vàng Kim',
+                slots: [
+                    { x: 185, y: 100, emoji: '❄️', size: 17 },
+                    { x: 215, y: 102, emoji: '🟡', size: 17 },
+                    { x: 160, y: 155, emoji: '🔵', size: 19 },
+                    { x: 200, y: 145, emoji: '❄️', size: 19 },
+                    { x: 240, y: 156, emoji: '🔵', size: 19 },
+                    { x: 130, y: 228, emoji: '🟡', size: 21 },
+                    { x: 176, y: 205, emoji: '🔔', size: 20 },
+                    { x: 224, y: 206, emoji: '❄️', size: 20 },
+                    { x: 270, y: 228, emoji: '🟡', size: 21 },
+                    { x: 140, y: 274, emoji: '🔵', size: 21 },
+                    { x: 200, y: 255, emoji: '🦌', size: 22 },
+                    { x: 260, y: 274, emoji: '🔵', size: 21 },
+                    { x: 102, y: 334, emoji: '❄️', size: 22 },
+                    { x: 152, y: 318, emoji: '🟡', size: 22 },
+                    { x: 214, y: 314, emoji: '🔔', size: 22 },
+                    { x: 296, y: 336, emoji: '❄️', size: 22 },
+                    { x: 112, y: 368, emoji: '☃️', size: 21 },
+                    { x: 172, y: 362, emoji: '🔵', size: 21 },
+                    { x: 232, y: 362, emoji: '🟡', size: 21 },
+                    { x: 276, y: 368, emoji: '☃️', size: 21 }
+                ]
+            },
+            {
+                name: 'Lễ Hội Ngọt Ngào',
+                slots: [
+                    { x: 184, y: 102, emoji: '🎀', size: 17 },
+                    { x: 216, y: 102, emoji: '🍬', size: 17 },
+                    { x: 162, y: 156, emoji: '🔴', size: 19 },
+                    { x: 200, y: 146, emoji: '🔔', size: 19 },
+                    { x: 238, y: 156, emoji: '🔴', size: 19 },
+                    { x: 132, y: 228, emoji: '🍬', size: 21 },
+                    { x: 176, y: 206, emoji: '🟡', size: 20 },
+                    { x: 224, y: 206, emoji: '🎀', size: 20 },
+                    { x: 268, y: 228, emoji: '🍬', size: 21 },
+                    { x: 142, y: 274, emoji: '🧦', size: 21 },
+                    { x: 200, y: 256, emoji: '🎁', size: 22 },
+                    { x: 258, y: 274, emoji: '🧦', size: 21 },
+                    { x: 102, y: 334, emoji: '🎀', size: 22 },
+                    { x: 154, y: 318, emoji: '🔴', size: 22 },
+                    { x: 212, y: 314, emoji: '🟡', size: 22 },
+                    { x: 296, y: 336, emoji: '🎀', size: 22 },
+                    { x: 114, y: 368, emoji: '🎁', size: 21 },
+                    { x: 170, y: 362, emoji: '🍬', size: 21 },
+                    { x: 232, y: 362, emoji: '🔔', size: 21 },
+                    { x: 274, y: 368, emoji: '🎁', size: 21 }
+                ]
+            }
+        ];
+
+        function autoDecorateTree() {
+            const layer = document.getElementById('customOrnamentsLayer');
+            if (layer) layer.innerHTML = '';
+
+            const preset = AUTO_DECORATE_PRESETS[autoDecoratePresetIndex];
+            autoDecoratePresetIndex = (autoDecoratePresetIndex + 1) % AUTO_DECORATE_PRESETS.length;
+
+            const adminCustomEmojis = Array.from(document.querySelectorAll('#ornamentSelector .admin-custom-orn'))
+                .map(btn => btn.dataset.orn)
+                .filter(Boolean);
+
+            preset.slots.forEach((slot, idx) => {
+                const jitterX = ((idx % 3) - 1) * 1.5;
+                const jitterY = ((idx % 2) === 0 ? -1 : 1) * 1.2;
+                let chosenEmoji = slot.emoji;
+
+                if (adminCustomEmojis.length > 0 && idx % 5 === 2) {
+                    chosenEmoji = adminCustomEmojis[idx % adminCustomEmojis.length];
+                }
+
+                placeOrnamentAtSvgCoords(slot.x + jitterX, slot.y + jitterY, chosenEmoji, {
+                    size: slot.size,
+                    silent: true
+                });
+            });
+
+            playMusicBoxTone(NOTES.C5, 0.16);
+            setTimeout(() => playMusicBoxTone(NOTES.E5, 0.16), 90);
+            setTimeout(() => playMusicBoxTone(NOTES.G5, 0.24), 180);
+            showToast('🎄', `Đã trang trí cây thông phong cách "${preset.name}"!`);
         }
 
         document.getElementById('christmasTreeSvg').addEventListener('click', function (e) {
@@ -1617,12 +1711,12 @@
             const treeSvg = document.getElementById('christmasTreeSvg');
             const btnText = document.getElementById('lightsBtnText');
             if (lightsOn) {
-                treeSvg.classList.remove('lights-off');
-                btnText.textContent = 'Tắt Đèn Cây';
+                if (treeSvg) treeSvg.classList.remove('lights-off');
+                if (btnText) btnText.textContent = 'Tắt Đèn Cây';
                 showToast('💡', 'Đã bật đèn cây thông lung linh!');
             } else {
-                treeSvg.classList.add('lights-off');
-                btnText.textContent = 'Bật Đèn Cây';
+                if (treeSvg) treeSvg.classList.add('lights-off');
+                if (btnText) btnText.textContent = 'Bật Đèn Cây';
             }
         }
 
@@ -1630,8 +1724,8 @@
             garlandVisible = !garlandVisible;
             const garland = document.getElementById('treeGarlandLayer');
             const btnText = document.getElementById('garlandBtnText');
-            garland.style.opacity = garlandVisible ? '1' : '0';
-            btnText.textContent = garlandVisible ? 'Ẩn Kim Tuyến' : 'Hiện Kim Tuyến';
+            if (garland) garland.style.opacity = garlandVisible ? '1' : '0';
+            if (btnText) btnText.textContent = garlandVisible ? 'Ẩn Kim Tuyến' : 'Hiện Kim Tuyến';
         }
 
         function cycleGarlandStyle() {
@@ -1652,52 +1746,152 @@
             starStyleIndex = (starStyleIndex + 1) % STAR_STYLES.length;
             const style = STAR_STYLES[starStyleIndex];
             const starShape = document.getElementById('topStarShape');
-            starShape.setAttribute('points', style.points);
-            starShape.setAttribute('fill', style.fill);
-            starShape.setAttribute('stroke', style.stroke);
+            if (starShape) {
+                starShape.setAttribute('points', style.points);
+                starShape.setAttribute('fill', style.fill);
+                starShape.setAttribute('stroke', style.stroke);
+            }
             playMusicBoxTone(NOTES.C5, 0.2);
         }
 
-        function autoDecorateTree() {
-            const emojis = ['🔴', '🟡', '🔵', '🔔', '❄️', '🍬', '🎀', '🕯️', '🧦', '🦌', '☃️'];
-            for (let i = 0; i < 8; i++) {
-                const randY = Math.random() * 265 + 95;
-                const maxSpread = ((randY - 48) / (378 - 48)) * 115;
-                const randX = 200 + (Math.random() * 2 - 1) * maxSpread;
-                placeOrnamentAtSvgCoords(randX, randY, emojis[Math.floor(Math.random() * emojis.length)]);
-            }
-            showToast('🎄', 'Đã trang trí thêm các phụ kiện lấp lánh!');
-        }
-
         function clearCustomOrnaments() {
-            document.getElementById('customOrnamentsLayer').innerHTML = '';
+            const layer = document.getElementById('customOrnamentsLayer');
+            if (layer) layer.innerHTML = '';
             updateOrnamentCounter();
-            showToast('✨', 'Đã làm mới cây thông!');
+
+            if (typeof resetClaimedGiftsState === 'function') {
+                resetClaimedGiftsState();
+            }
+
+            showToast('✨', 'Đã làm mới cây thông và đặt lại các hộp quà!');
         }
 
         const GIFT_MESSAGES = [
-            { emoji: '🕊️', title: 'Hộp Quà Bình An', text: 'Chúc bạn và gia đình một mùa Giáng Sinh 2026 thật bình yên, tâm hồn thư thái và luôn được che chở bởi những điều ấm áp nhất.' },
-            { emoji: '🍀', title: 'Hộp Quà May Mắn', text: 'Gửi tặng bạn thật nhiều may mắn trong những ngày cuối năm 2026 và suốt năm mới 2027. Mọi dự định ấp ủ đều sẽ hanh thông!' },
-            { emoji: '💝', title: 'Hộp Quà Yêu Thương', text: 'Mong rằng dù ở bất cứ đâu, bạn luôn cảm nhận được tình yêu thương trọn vẹn từ gia đình, bạn bè và những người trân quý bạn.' },
-            { emoji: '🏆', title: 'Hộp Quà Thành Công', text: 'Chúc cho mọi nỗ lực của bạn trong năm qua sẽ đơm hoa kết trái rực rỡ, mở ra một chặng đường mới đầy tự hào và hạnh phúc!' }
+            { emoji: '🕊️', title: 'Hộp Quà Bình An', shortName: 'Bình An', defaultLabel: 'Quà Bình An', text: 'Chúc bạn và gia đình một mùa Giáng Sinh 2026 thật bình yên, tâm hồn thư thái và luôn được che chở bởi những điều ấm áp nhất.' },
+            { emoji: '🍀', title: 'Hộp Quà May Mắn', shortName: 'May Mắn', defaultLabel: 'Quà May Mắn', text: 'Gửi tặng bạn thật nhiều may mắn trong những ngày cuối năm 2026 và suốt năm mới 2027. Mọi dự định ấp ủ đều sẽ hanh thông!' },
+            { emoji: '💝', title: 'Hộp Quà Yêu Thương', shortName: 'Yêu Thương', defaultLabel: 'Quà Yêu Thương', text: 'Mong rằng dù ở bất cứ đâu, bạn luôn cảm nhận được tình yêu thương trọn vẹn từ gia đình, bạn bè và những người trân quý bạn.' },
+            { emoji: '🏆', title: 'Hộp Quà Thành Công', shortName: 'Thành Công', defaultLabel: 'Quà Thành Công', text: 'Chúc cho mọi nỗ lực của bạn trong năm qua sẽ đơm hoa kết trái rực rỡ, mở ra một chặng đường mới đầy tự hào và hạnh phúc!' }
         ];
+        window.GIFT_MESSAGES = GIFT_MESSAGES;
+        let activeGiftIndex = 0;
+        const claimedGifts = new Set();
+
+        function applyCustomGiftMessages(customGifts) {
+            if (!Array.isArray(customGifts)) return;
+            customGifts.forEach((item, idx) => {
+                if (!item || !GIFT_MESSAGES[idx]) return;
+                if (item.title && item.title.trim()) GIFT_MESSAGES[idx].title = item.title.trim();
+                if (item.text && item.text.trim()) GIFT_MESSAGES[idx].text = item.text.trim();
+                if (item.emoji && item.emoji.trim()) GIFT_MESSAGES[idx].emoji = item.emoji.trim();
+            });
+        }
+        window.applyCustomGiftMessages = applyCustomGiftMessages;
+
+        function resetClaimedGiftsState() {
+            claimedGifts.clear();
+            GIFT_MESSAGES.forEach((gift, idx) => {
+                const giftBtn = document.getElementById(`gift-btn-${idx}`);
+                if (giftBtn) {
+                    const labelEl = giftBtn.querySelector('.gift-label');
+                    if (labelEl) {
+                        labelEl.textContent = gift.defaultLabel;
+                        labelEl.classList.remove('border-xmasGold', 'text-xmasGold');
+                    }
+                }
+            });
+            const claimBtn = document.getElementById('claimGiftBtn');
+            if (claimBtn) {
+                claimBtn.textContent = 'Nhận Lời Chúc ❤️';
+            }
+        }
+        window.resetClaimedGiftsState = resetClaimedGiftsState;
 
         function openGift(index) {
+            activeGiftIndex = index;
             const gift = GIFT_MESSAGES[index];
             document.getElementById('giftModalEmoji').textContent = gift.emoji;
             document.getElementById('giftModalTitle').textContent = gift.title;
             document.getElementById('giftModalText').textContent = gift.text;
+
+            const claimBtn = document.getElementById('claimGiftBtn');
+            if (claimBtn) {
+                claimBtn.textContent = claimedGifts.has(index)
+                    ? 'Đã Nhận & Treo Lên Cây ✓'
+                    : 'Nhận Lời Chúc ❤️';
+            }
+
             const modal = document.getElementById('giftModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             playMusicBoxTone(NOTES.E5, 0.25);
         }
 
+        function claimCurrentGift() {
+            const gift = GIFT_MESSAGES[activeGiftIndex];
+            if (!gift) {
+                closeGiftModal();
+                return;
+            }
+
+            const isFirstClaim = !claimedGifts.has(activeGiftIndex);
+            claimedGifts.add(activeGiftIndex);
+
+            // Treo biểu tượng may mắn của hộp quà lên cây thông
+            const randY = Math.random() * 220 + 110;
+            const maxSpread = ((randY - 48) / (378 - 48)) * 105;
+            const randX = 200 + (Math.random() * 2 - 1) * maxSpread;
+            placeOrnamentAtSvgCoords(randX, randY, gift.emoji);
+
+            // Đánh dấu trạng thái đã mở trên nhãn hộp quà dưới gốc cây
+            const giftBtn = document.getElementById(`gift-btn-${activeGiftIndex}`);
+            if (giftBtn) {
+                const labelEl = giftBtn.querySelector('.gift-label');
+                if (labelEl) {
+                    labelEl.textContent = `✓ ${gift.shortName}`;
+                    labelEl.classList.add('border-xmasGold', 'text-xmasGold');
+                }
+            }
+
+            // Phát hợp âm hộp nhạc mừng nhận quà
+            playMusicBoxTone(NOTES.C5, 0.18);
+            setTimeout(() => playMusicBoxTone(NOTES.E5, 0.18), 110);
+            setTimeout(() => playMusicBoxTone(NOTES.G5, 0.28), 220);
+
+            closeGiftModal();
+            showToast(
+                gift.emoji,
+                isFirstClaim
+                    ? `Bạn đã nhận "${gift.title}" và treo ${gift.emoji} lên cây thông (${claimedGifts.size}/4 hộp)!`
+                    : `Đã treo thêm biểu tượng ${gift.emoji} của ${gift.title} lên cây thông!`
+            );
+        }
+        window.claimCurrentGift = claimCurrentGift;
+
+        function useGiftAsCardWish() {
+            const gift = GIFT_MESSAGES[activeGiftIndex];
+            if (!gift) return;
+            const msgInput = document.getElementById('messageInput');
+            if (msgInput) {
+                msgInput.value = gift.text;
+                updateCardPreview();
+            }
+            closeGiftModal();
+            const cardSection = document.getElementById('card-section');
+            if (cardSection) {
+                cardSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            showToast('💌', `Đã chép lời chúc từ "${gift.title}" vào khung tạo thiệp!`);
+        }
+        window.useGiftAsCardWish = useGiftAsCardWish;
+
         function closeGiftModal() {
             const modal = document.getElementById('giftModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
+        window.closeGiftModal = closeGiftModal;
 
         let currentCardTheme = 'classic';
         let currentCardMotif = 'classic';
@@ -1854,7 +2048,7 @@
             ctx.textAlign = 'left';
             ctx.fillStyle = 'rgba(243, 198, 95, 0.85)';
             ctx.font = '24px "Montserrat", Arial, sans-serif';
-            ctx.fillText('24 • 12 • 2026', 110, 660);
+            ctx.fillText('25 • 12 • 2026', 110, 660);
 
             const sender = document.getElementById('senderInput').value.trim() || 'Thân mến từ tôi';
             ctx.textAlign = 'right';
@@ -2170,27 +2364,26 @@
                 window.setConfiguredPreviewHash(cfg.previewPasscodeHash || '');
             }
 
+            if (typeof window.setAdminGateState === 'function') {
+                window.setAdminGateState(cfg.forceOpen === true, cfg.forceClose === true);
+            }
+
             const snapshotKey = JSON.stringify({
-                previewPasscodeHash: cfg.previewPasscodeHash || '',
                 features: cfg.features || {},
-                forceOpen: cfg.forceOpen === true,
-                forceClose: cfg.forceClose === true,
                 customOrnaments: cfg.customOrnaments || [],
                 customCardThemes: cfg.customCardThemes || [],
                 customWishStyles: cfg.customWishStyles || [],
-                customWishIcons: cfg.customWishIcons || []
+                customWishIcons: cfg.customWishIcons || [],
+                customGifts: cfg.customGifts || []
             });
 
-            if (!hasLoadedInitialConfig) {
-                hasLoadedInitialConfig = true;
-                lastConfigSnapshotKey = snapshotKey;
-            } else if (snapshotKey !== lastConfigSnapshotKey) {
-                lastConfigSnapshotKey = snapshotKey;
-                window.showToast('✨', 'Cấu hình trang web vừa được cập nhật trực tiếp!');
+            if (snapshotKey === lastConfigSnapshotKey) {
+                return;
             }
+            lastConfigSnapshotKey = snapshotKey;
 
-            if (typeof window.setAdminGateState === 'function') {
-                window.setAdminGateState(cfg.forceOpen === true, cfg.forceClose === true);
+            if (Array.isArray(cfg.customGifts) && typeof window.applyCustomGiftMessages === 'function') {
+                window.applyCustomGiftMessages(cfg.customGifts);
             }
 
             const features = cfg.features || {};
@@ -2199,7 +2392,7 @@
                 treeGame: 'tree-section',
                 cardMaker: 'card-section',
                 wishWall: 'wish-wall-section',
-                cozyCorner: 'cozy-corner-section'
+                cozyCorner: 'feedback-section'
             };
 
             Object.entries(sectionMap).forEach(([key, elId]) => {
@@ -2243,6 +2436,9 @@
                     btn.addEventListener('click', () => window.selectOrnament(item.emoji));
                     ornamentSelector.appendChild(btn);
                 });
+                if (typeof window.selectOrnament === 'function') {
+                    window.selectOrnament(window.selectedOrnament || '🔴');
+                }
             }
 
             const cardThemeGrid = document.getElementById('cardThemeGrid');
@@ -2280,6 +2476,8 @@
                     .find(b => b.classList.contains('border-xmasGold'))?.id?.replace('theme-btn-', '');
                 if (activeThemeId && !validThemeIds.has(activeThemeId) && typeof window.setCardTheme === 'function') {
                     window.setCardTheme('classic');
+                } else if (activeThemeId && typeof window.setCardTheme === 'function') {
+                    window.setCardTheme(activeThemeId);
                 }
             }
 
@@ -2520,6 +2718,7 @@
 
                     onSnapshot(
                         siteConfigRef,
+                        { includeMetadataChanges: true },
                         (docSnap) => {
                             if (docSnap.exists()) {
                                 const data = docSnap.data();
@@ -2568,6 +2767,79 @@
                 } catch (_) {}
             }
         });
+
+        // Xử lý chọn số sao đánh giá
+        let selectedFeedbackStars = 5;
+
+        const STAR_DESCRIPTIONS = {
+            1: '1/5 • Cần cải thiện thêm',
+            2: '2/5 • Tạm ổn',
+            3: '3/5 • Khá dễ thương',
+            4: '4/5 • Rất đẹp & ấm áp',
+            5: '5/5 • Tuyệt vời!'
+        };
+
+        function updateStarRatingUi(rating) {
+            selectedFeedbackStars = rating;
+            document.querySelectorAll('#starRatingSelector .star-rate-btn').forEach((btn) => {
+                const val = Number(btn.dataset.star);
+                btn.classList.toggle('text-xmasGold', val <= rating);
+                btn.classList.toggle('text-slate-500', val > rating);
+            });
+            const labelEl = document.getElementById('selectedStarLabel');
+            if (labelEl) labelEl.textContent = STAR_DESCRIPTIONS[rating] || '5/5 • Tuyệt vời!';
+        }
+
+        document.querySelectorAll('#starRatingSelector .star-rate-btn').forEach((btn) => {
+            btn.addEventListener('click', () => updateStarRatingUi(Number(btn.dataset.star) || 5));
+        });
+
+        const feedbackForm = document.getElementById('feedbackForm');
+        if (feedbackForm) {
+            feedbackForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const nameInput = document.getElementById('feedbackNameInput');
+                const commentInput = document.getElementById('feedbackCommentInput');
+                const submitBtn = document.getElementById('submitFeedbackBtn');
+                const submitBtnText = document.getElementById('submitFeedbackBtnText');
+
+                const name = (nameInput ? nameInput.value : '').trim();
+                const comment = (commentInput ? commentInput.value : '').trim();
+                if (!name) return;
+
+                if (!db || !currentUser) {
+                    submitBtn.disabled = true;
+                    submitBtnText.textContent = 'Đang kết nối...';
+                    await initFirebaseWishWall(true);
+                }
+                if (!db || !currentUser) {
+                    window.showToast('⚠️', 'Chưa thể kết nối máy chủ đồng bộ.');
+                    submitBtn.disabled = false;
+                    submitBtnText.textContent = 'Gửi Đánh Giá';
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtnText.textContent = 'Đang gửi...';
+                try {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'feedbacks'), {
+                        name,
+                        stars: selectedFeedbackStars,
+                        comment,
+                        createdAt: Date.now(),
+                        uid: currentUser.uid
+                    });
+                    if (commentInput) commentInput.value = '';
+                    window.playXmasChime();
+                    window.showToast('⭐', 'Cảm ơn bạn đã gửi đánh giá & góp ý đến Admin!');
+                } catch (err) {
+                    window.showToast('⚠️', `Không thể gửi đánh giá (${err?.code || 'unknown'}).`);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtnText.textContent = 'Gửi Đánh Giá';
+                }
+            });
+        }
 
         initFirebaseWishWall();
     </script>
