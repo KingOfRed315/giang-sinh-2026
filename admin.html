@@ -104,7 +104,7 @@
             </div>
         </header>
 
-        <!-- Hướng dẫn Firestore Rules chuẩn bảo mật -->
+        <!-- Hướng dẫn Firestore Rules chuẩn đồng bộ -->
         <div id="firebaseRulesAlert" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border-2 border-rose-400/70 bg-rose-950/50 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
                 <h3 class="text-sm font-bold text-rose-200 flex items-center gap-2">
@@ -116,22 +116,11 @@
                 </button>
             </div>
             <p class="text-xs text-slate-200 leading-relaxed">
-                Hãy bật <strong>Email/Password</strong> và <strong>Anonymous</strong> trong <em>Firebase Console &rarr; Authentication &rarr; Sign-in method</em>, sau đó dán bộ <strong>Firestore Rules</strong> chuẩn bảo mật bên dưới:
+                Hãy bật <strong>Anonymous</strong> trong <em>Firebase Console &rarr; Authentication &rarr; Sign-in method</em>, sau đó dán bộ <strong>Firestore Rules</strong> bên dưới để Admin và Index đồng bộ dữ liệu:
             </p>
             <pre class="text-[11px] bg-black/60 p-3 rounded-xl border border-white/10 overflow-x-auto text-emerald-300 select-all">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null &amp;&amp; request.auth.token.firebase.sign_in_provider == 'password';
-    }
-    match /artifacts/{appId}/public/data/config/{docId} {
-      allow read: if request.auth != null;
-      allow write: if isAdmin();
-    }
-    match /artifacts/{appId}/public/data/wishes/{wishId} {
-      allow read, create, update: if request.auth != null;
-      allow delete: if isAdmin();
-    }
     match /artifacts/{appId}/public/data/{col}/{docId} {
       allow read, write: if request.auth != null;
     }
@@ -227,56 +216,104 @@ service cloud.firestore {
         </section>
 
         <!-- 2. BẬT / TẮT CHỨC NĂNG & THÊM MẪU TRANG TRÍ -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-5">
-                <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
-                    <i data-lucide="sliders" class="w-5 h-5 text-xmasGold"></i>
-                    <span>Bật / Tắt Chức Năng Trang Chính</span>
-                </h2>
-                <p class="text-xs text-slate-300">Thay đổi có hiệu lực ngay lập tức trên trang chính mà không cần sửa code.</p>
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-5 space-y-6">
+                <div class="glass-panel rounded-2xl p-6 space-y-5">
+                    <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-xmasGold"></i>
+                        <span>Bật / Tắt Chức Năng Trang Chính</span>
+                    </h2>
+                    <p class="text-xs text-slate-300">Thay đổi có hiệu lực ngay lập tức trên trang chính mà không cần sửa code.</p>
 
-                <div class="space-y-3" id="featureToggleList">
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer">
-                        <span class="text-sm font-medium">⏱️ Đồng hồ đếm ngược Giáng Sinh</span>
-                        <input type="checkbox" data-feature="countdown" checked class="feature-checkbox w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer">
-                        <span class="text-sm font-medium">🎄 Mini-game Trang trí cây thông</span>
-                        <input type="checkbox" data-feature="treeGame" checked class="feature-checkbox w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer">
-                        <span class="text-sm font-medium">💌 Tạo thiệp điện tử (E-Card)</span>
-                        <input type="checkbox" data-feature="cardMaker" checked class="feature-checkbox w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer">
-                        <span class="text-sm font-medium">✨ Bức tường điều ước</span>
-                        <input type="checkbox" data-feature="wishWall" checked class="feature-checkbox w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer">
-                        <span class="text-sm font-medium">☕ Góc ấm áp (Công thức & Phim)</span>
-                        <input type="checkbox" data-feature="cozyCorner" checked class="feature-checkbox w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer">
-                        <span class="text-sm font-medium">❄️ Hiệu ứng tuyết rơi</span>
-                        <input type="checkbox" data-feature="snowEffect" checked class="feature-checkbox w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer">
-                        <span class="text-sm font-medium">🎵 Nút bật/tắt nhạc nền</span>
-                        <input type="checkbox" data-feature="bgMusic" checked class="feature-checkbox w-5 h-5 accent-amber-400">
-                    </label>
-                    <label class="flex items-center justify-between p-3.5 rounded-xl bg-xmasRed/35 border border-xmasGold/50 cursor-pointer">
-                        <div>
-                            <span id="siteDoorLabelTitle" class="text-sm font-bold text-xmasGold block">🔒 Trạng thái: Đang đóng cửa trang web</span>
-                            <span id="siteDoorLabelDesc" class="text-[11px] text-slate-300">Tự động mở cửa vĩnh viễn vào 00:00 ngày 25/12/2026 (không cần Admin mở)</span>
-                            <span id="autoReleaseCountdownAdmin" class="text-[11px] text-emerald-300 font-semibold block mt-1">⏳ Đang tính thời gian tự mở cửa...</span>
+                    <div class="space-y-3" id="featureToggleList">
+                        <!-- Công tắc Mở cửa sớm / Đếm ngược -->
+                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-xmasGold/40 space-y-1.5">
+                            <label class="flex items-center justify-between gap-3 cursor-pointer">
+                                <span id="siteDoorLabelTitle" class="text-xs sm:text-sm font-bold text-xmasGold">🔒 Trạng thái: Đang đếm ngược chờ mở cửa</span>
+                                <input type="checkbox" id="siteDoorOpenCheckbox" class="w-5 h-5 accent-amber-400 shrink-0">
+                            </label>
+                            <p id="siteDoorLabelDesc" class="text-[11px] text-slate-300 leading-relaxed">
+                                Trước 25/12/2026: Bạn có thể bật mở sớm hoặc tắt để hiện đồng hồ chờ. Đúng 00:00 ngày 25/12/2026 web sẽ tự động mở!
+                            </p>
+                            <div id="autoReleaseCountdownAdmin" class="text-[11px] font-semibold text-emerald-300 pt-0.5">
+                                ⏳ Đang tính thời gian tự động mở...
+                            </div>
                         </div>
-                        <input type="checkbox" id="siteDoorOpenCheckbox" class="w-5 h-5 accent-amber-400">
-                    </label>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer hover:border-xmasGold/40 transition">
+                            <span class="text-xs sm:text-sm font-medium">⏱️ Đồng hồ đếm ngược Giáng Sinh</span>
+                            <input type="checkbox" data-feature="countdown" checked class="feature-checkbox w-5 h-5 accent-amber-400">
+                        </label>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer hover:border-xmasGold/40 transition">
+                            <span class="text-xs sm:text-sm font-medium">🎄 Mini-game Trang trí cây thông</span>
+                            <input type="checkbox" data-feature="treeGame" checked class="feature-checkbox w-5 h-5 accent-amber-400">
+                        </label>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer hover:border-xmasGold/40 transition">
+                            <span class="text-xs sm:text-sm font-medium">💌 Khu vực Tạo thiệp E-Card</span>
+                            <input type="checkbox" data-feature="cardMaker" checked class="feature-checkbox w-5 h-5 accent-amber-400">
+                        </label>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer hover:border-xmasGold/40 transition">
+                            <span class="text-xs sm:text-sm font-medium">✨ Bức tường điều ước</span>
+                            <input type="checkbox" data-feature="wishWall" checked class="feature-checkbox w-5 h-5 accent-amber-400">
+                        </label>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer hover:border-xmasGold/40 transition">
+                            <span class="text-xs sm:text-sm font-medium">⭐ Góc Đánh giá & Góp ý</span>
+                            <input type="checkbox" data-feature="cozyCorner" checked class="feature-checkbox w-5 h-5 accent-amber-400">
+                        </label>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer hover:border-xmasGold/40 transition">
+                            <span class="text-xs sm:text-sm font-medium">❄️ Hiệu ứng tuyết rơi</span>
+                            <input type="checkbox" data-feature="snowEffect" checked class="feature-checkbox w-5 h-5 accent-amber-400">
+                        </label>
+
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10 cursor-pointer hover:border-xmasGold/40 transition">
+                            <span class="text-xs sm:text-sm font-medium">🎵 Nút bật / tắt nhạc nền</span>
+                            <input type="checkbox" data-feature="bgMusic" checked class="feature-checkbox w-5 h-5 accent-amber-400">
+                        </label>
+                    </div>
+
+                    <button type="button" id="saveSiteFeaturesBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
+                        Lưu Cấu Hình Chức Năng
+                    </button>
                 </div>
 
-                <button type="button" id="saveSiteFeaturesBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-sm shadow-lg transition">
-                    Lưu Cấu Hình Chức Năng
-                </button>
+                <!-- Khung Tổng Quan & Lối Tắt Nhanh lấp đầy khoảng trống cột trái -->
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+                    <h2 class="font-serif text-lg font-bold text-xmasGold flex items-center gap-2">
+                        <span>🎄</span>
+                        <span>Tổng Quan Cấu Hình & Lối Tắt</span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-white/10">
+                            <span class="text-slate-400 block">Phụ kiện đã thêm</span>
+                            <strong id="summaryOrnCount" class="text-lg font-serif text-white">0 món</strong>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-white/10">
+                            <span class="text-slate-400 block">Mẫu thiệp đã thêm</span>
+                            <strong id="summaryThemeCount" class="text-lg font-serif text-white">0 mẫu</strong>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-white/10">
+                            <span class="text-slate-400 block">Màu điều ước mới</span>
+                            <strong id="summaryWishStyleCount" class="text-lg font-serif text-white">0 màu</strong>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-white/10">
+                            <span class="text-slate-400 block">Icon điều ước mới</span>
+                            <strong id="summaryWishIconCount" class="text-lg font-serif text-white">0 icon</strong>
+                        </div>
+                    </div>
+                    <div class="pt-1 flex flex-wrap gap-2">
+                        <a href="index.html#tree-section" target="_blank" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-xmasGold/30 text-center text-xs font-semibold text-xmasLightGold transition">
+                            Xem Cây Thông 🌲
+                        </a>
+                        <a href="index.html#wish-wall-section" target="_blank" class="flex-1 py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-xmasGold/30 text-center text-xs font-semibold text-xmasLightGold transition">
+                            Xem Tường Điều Ước ✨
+                        </a>
+                    </div>
+                </div>
             </div>
 
             <!-- 3. THÊM / XÓA MẪU TRANG TRÍ & MẪU THIỆP & PHONG CÁCH ĐIỀU ƯỚC -->
@@ -380,6 +417,49 @@ service cloud.firestore {
                     </form>
                     <div id="customWishIconsList" class="flex flex-wrap gap-2 pt-1"></div>
                 </div>
+
+                <!-- Tùy chỉnh nội dung 4 hộp quà dưới gốc cây -->
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                            <span>🎁</span>
+                            <span>Tùy Chỉnh Lời Chúc 4 Hộp Quà Dưới Gốc Cây</span>
+                        </h2>
+                        <button type="button" id="saveCustomGiftsBtn" class="py-2 px-4 rounded-xl bg-gradient-to-r from-xmasGold to-amber-500 hover:from-amber-400 hover:to-xmasGold text-xmasNavy font-bold text-xs shadow transition">
+                            Lưu Lời Chúc Hộp Quà
+                        </button>
+                    </div>
+                    <div id="adminGiftEditorsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-xmasGold/25 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="giftEmoji0" maxlength="4" value="🕊️" class="w-11 px-2 py-1.5 rounded-lg bg-black/40 border border-white/15 text-center text-sm">
+                                <input type="text" id="giftTitle0" maxlength="32" value="Hộp Quà Bình An" class="flex-1 px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xmasGold font-semibold text-xs">
+                            </div>
+                            <textarea id="giftText0" rows="2" maxlength="220" class="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-slate-200 text-xs resize-none">Chúc bạn và gia đình một mùa Giáng Sinh 2026 thật bình yên, tâm hồn thư thái và luôn được che chở bởi những điều ấm áp nhất.</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-xmasGold/25 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="giftEmoji1" maxlength="4" value="🍀" class="w-11 px-2 py-1.5 rounded-lg bg-black/40 border border-white/15 text-center text-sm">
+                                <input type="text" id="giftTitle1" maxlength="32" value="Hộp Quà May Mắn" class="flex-1 px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xmasGold font-semibold text-xs">
+                            </div>
+                            <textarea id="giftText1" rows="2" maxlength="220" class="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-slate-200 text-xs resize-none">Gửi tặng bạn thật nhiều may mắn trong những ngày cuối năm 2026 và suốt năm mới 2027. Mọi dự định ấp ủ đều sẽ hanh thông!</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-xmasGold/25 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="giftEmoji2" maxlength="4" value="💝" class="w-11 px-2 py-1.5 rounded-lg bg-black/40 border border-white/15 text-center text-sm">
+                                <input type="text" id="giftTitle2" maxlength="32" value="Hộp Quà Yêu Thương" class="flex-1 px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xmasGold font-semibold text-xs">
+                            </div>
+                            <textarea id="giftText2" rows="2" maxlength="220" class="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-slate-200 text-xs resize-none">Mong rằng dù ở bất cứ đâu, bạn luôn cảm nhận được tình yêu thương trọn vẹn từ gia đình, bạn bè và những người trân quý bạn.</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-black/30 border border-xmasGold/25 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="giftEmoji3" maxlength="4" value="🏆" class="w-11 px-2 py-1.5 rounded-lg bg-black/40 border border-white/15 text-center text-sm">
+                                <input type="text" id="giftTitle3" maxlength="32" value="Hộp Quà Thành Công" class="flex-1 px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xmasGold font-semibold text-xs">
+                            </div>
+                            <textarea id="giftText3" rows="2" maxlength="220" class="w-full px-3 py-1.5 rounded-lg bg-black/40 border border-white/15 text-slate-200 text-xs resize-none">Chúc cho mọi nỗ lực của bạn trong năm qua sẽ đơm hoa kết trái rực rỡ, mở ra một chặng đường mới đầy tự hào và hạnh phúc!</textarea>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -397,6 +477,82 @@ service cloud.firestore {
             </div>
             <div id="adminWishesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[460px] overflow-y-auto pr-1">
                 <p class="text-xs text-slate-400">Đang tải danh sách điều ước...</p>
+            </div>
+        </section>
+
+        <!-- 4B. QUẢN LÝ ĐÁNH GIÁ & TIẾN ĐỘ MỞ KHÓA WEB TẾT 2027 (100 VIEWS) -->
+        <section class="glass-panel rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                        <span>⭐</span>
+                        <span>Quản Lý Đánh Giá & Góp Ý Khách Truy Cập</span>
+                    </h2>
+                    <p class="text-xs text-slate-300">Theo dõi điểm chấm sao, góp ý từ người dùng và tiến độ cột mốc 100 lượt xem để triển khai Web Tết 2027.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportFeedbacksCsv()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-400/30 text-emerald-200 font-semibold transition">
+                        📥 Xuất file CSV
+                    </button>
+                    <button type="button" onclick="openConfirmModal('resetFeedbacks')" class="text-xs px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-950/60 border border-white/15 text-slate-300 hover:text-red-200 transition">
+                        Đặt lại đánh giá
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Thẻ thống kê nhanh -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="rounded-2xl p-4 bg-black/30 border-l-4 border-l-xmasGold border border-white/10">
+                    <div class="text-[11px] text-slate-300 uppercase tracking-wider">Điểm Trung Bình</div>
+                    <div id="adminAvgRatingStat" class="font-serif text-2xl sm:text-3xl font-bold text-xmasGold mt-1">—</div>
+                    <div id="adminTotalRatingsSub" class="text-[11px] text-slate-400 mt-0.5">Chưa có lượt đánh giá</div>
+                </div>
+                <div class="rounded-2xl p-4 bg-black/30 border-l-4 border-l-emerald-400 border border-white/10">
+                    <div class="text-[11px] text-slate-300 uppercase tracking-wider">Đánh Giá 5 Sao</div>
+                    <div id="adminFiveStarPercent" class="font-serif text-2xl sm:text-3xl font-bold text-emerald-300 mt-1">0%</div>
+                    <div id="adminFiveStarSub" class="text-[11px] text-slate-400 mt-0.5">Tính từ lượt đánh giá đầu tiên</div>
+                </div>
+                <div class="rounded-2xl p-4 bg-black/30 border-l-4 border-l-sky-400 border border-white/10">
+                    <div class="text-[11px] text-slate-300 uppercase tracking-wider">Có Góp Ý Chi Tiết</div>
+                    <div id="adminWithCommentCount" class="font-serif text-2xl sm:text-3xl font-bold text-sky-300 mt-1">0</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Lượt để lại lời nhắn</div>
+                </div>
+                <div class="rounded-2xl p-4 bg-black/30 border-l-4 border-l-rose-400 border border-white/10">
+                    <div class="text-[11px] text-slate-300 uppercase tracking-wider">Mốc Web Tết 2027 🧧</div>
+                    <div id="adminTetMilestoneStat" class="font-serif text-2xl sm:text-3xl font-bold text-rose-300 mt-1">0 / 100</div>
+                    <div id="adminTetMilestoneSub" class="text-[11px] text-slate-400 mt-0.5">Đạt 100 lượt xem sẽ triển khai</div>
+                </div>
+            </div>
+
+            <!-- Bộ lọc số sao & tìm kiếm đánh giá -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5" id="feedbackStarFilterGroup">
+                    <button type="button" data-filter="all" class="fb-filter-btn px-3 py-1.5 rounded-xl bg-xmasGold text-xmasNavy font-bold text-xs transition">Tất cả</button>
+                    <button type="button" data-filter="5" class="fb-filter-btn px-3 py-1.5 rounded-xl bg-black/35 border border-white/15 text-slate-200 font-semibold text-xs transition">5 ★</button>
+                    <button type="button" data-filter="4" class="fb-filter-btn px-3 py-1.5 rounded-xl bg-black/35 border border-white/15 text-slate-200 font-semibold text-xs transition">4 ★</button>
+                    <button type="button" data-filter="low" class="fb-filter-btn px-3 py-1.5 rounded-xl bg-black/35 border border-white/15 text-slate-200 font-semibold text-xs transition">≤ 3 ★</button>
+                </div>
+                <input type="text" id="searchFeedbacksInput" placeholder="Tìm theo tên hoặc góp ý..." class="px-3.5 py-2 rounded-xl bg-black/35 border border-xmasGold/30 text-white text-xs w-full sm:w-64 focus:outline-none focus:border-xmasGold">
+            </div>
+
+            <!-- Bảng danh sách chi tiết đánh giá -->
+            <div class="overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-white/10">
+                <table class="w-full text-left text-xs">
+                    <thead class="sticky top-0 bg-xmasDeepBlue/95 z-10">
+                        <tr class="border-b border-white/10 text-xmasGold">
+                            <th class="py-2.5 px-3">Người đánh giá</th>
+                            <th class="py-2.5 px-3">Điểm sao</th>
+                            <th class="py-2.5 px-3">Cảm nhận / Góp ý</th>
+                            <th class="py-2.5 px-3">Thời gian</th>
+                            <th class="py-2.5 px-3 text-right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminFeedbackTableBody" class="divide-y divide-white/5 text-slate-200">
+                        <tr>
+                            <td colspan="5" class="py-5 px-3 text-center text-slate-400">Đang tải danh sách đánh giá...</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </section>
 
@@ -433,8 +589,11 @@ service cloud.firestore {
     </div>
 
     <!-- Modal Sửa Điều Ước -->
-    <div id="editWishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-4 border-2 border-xmasGold">
+    <div id="editWishModal" onclick="if (event.target === this) closeEditWishModal();" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-4 border-2 border-xmasGold relative">
+            <button type="button" onclick="event.stopPropagation(); closeEditWishModal();" class="absolute top-4 right-4 z-20 text-slate-300 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Đóng chỉnh sửa">
+                <i data-lucide="x" class="w-5 h-5 pointer-events-none"></i>
+            </button>
             <h3 class="font-serif text-xl font-bold text-xmasGold">Chỉnh Sửa Điều Ước</h3>
             <input type="hidden" id="editWishId">
             <div>
@@ -452,9 +611,47 @@ service cloud.firestore {
         </div>
     </div>
 
+    <!-- Modal Sửa Đánh Giá -->
+    <div id="editFeedbackModal" onclick="if (event.target === this) closeEditFeedbackModal();" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 space-y-4 border-2 border-xmasGold relative">
+            <button type="button" onclick="event.stopPropagation(); closeEditFeedbackModal();" class="absolute top-4 right-4 z-20 text-slate-300 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Đóng sửa đánh giá">
+                <i data-lucide="x" class="w-5 h-5 pointer-events-none"></i>
+            </button>
+            <h3 class="font-serif text-xl font-bold text-xmasGold">Chỉnh Sửa Đánh Giá</h3>
+            <input type="hidden" id="editFeedbackId">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="editFeedbackName" class="block text-xs text-slate-300 mb-1">Tên người đánh giá</label>
+                    <input type="text" id="editFeedbackName" maxlength="30" class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-xmasGold/30 text-white text-sm">
+                </div>
+                <div>
+                    <label for="editFeedbackStars" class="block text-xs text-slate-300 mb-1">Số sao chấm điểm</label>
+                    <select id="editFeedbackStars" class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-xmasGold/30 text-xmasGold text-sm">
+                        <option value="5">★★★★★ (5 sao)</option>
+                        <option value="4">★★★★☆ (4 sao)</option>
+                        <option value="3">★★★☆☆ (3 sao)</option>
+                        <option value="2">★★☆☆☆ (2 sao)</option>
+                        <option value="1">★☆☆☆☆ (1 sao)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label for="editFeedbackComment" class="block text-xs text-slate-300 mb-1">Lời góp ý</label>
+                <textarea id="editFeedbackComment" rows="3" maxlength="200" class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-xmasGold/30 text-white text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeEditFeedbackModal()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">Hủy</button>
+                <button type="button" onclick="saveEditedFeedback()" class="px-5 py-2 rounded-xl bg-xmasGold text-xmasNavy font-bold text-xs">Lưu Thay Đổi</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Xác Nhận Hành Động -->
-    <div id="confirmActionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 space-y-4 border-2 border-xmasGold text-center">
+    <div id="confirmActionModal" onclick="if (event.target === this) closeConfirmModal();" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 space-y-4 border-2 border-xmasGold text-center relative">
+            <button type="button" onclick="event.stopPropagation(); closeConfirmModal();" class="absolute top-4 right-4 z-20 text-slate-300 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition cursor-pointer" aria-label="Đóng xác nhận">
+                <i data-lucide="x" class="w-5 h-5 pointer-events-none"></i>
+            </button>
             <div class="text-4xl">⚠️</div>
             <h3 id="confirmModalTitle" class="font-serif text-lg font-bold text-xmasGold">Xác nhận thao tác</h3>
             <p id="confirmModalMessage" class="text-xs text-slate-200 leading-relaxed">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
@@ -537,7 +734,8 @@ service cloud.firestore {
             customOrnaments: [],
             customCardThemes: [],
             customWishStyles: [],
-            customWishIcons: []
+            customWishIcons: [],
+            customGifts: []
         };
 
         try {
@@ -557,6 +755,8 @@ service cloud.firestore {
         } catch (_) {}
 
         let allWishes = [];
+        let allFeedbacks = [];
+        let currentFeedbackFilter = 'all';
         let pendingConfirmCallback = null;
         let unsubscribers = [];
 
@@ -823,6 +1023,19 @@ service cloud.firestore {
                         showAdminToast('⚠️', 'Không thể xóa điều ước: ' + (err.code || err.message));
                     }
                 };
+            } else if (type === 'resetFeedbacks') {
+                titleEl.textContent = 'Đặt lại toàn bộ đánh giá?';
+                msgEl.textContent = 'Toàn bộ điểm chấm sao và lời góp ý sẽ bị xóa vĩnh viễn.';
+                pendingConfirmCallback = async () => {
+                    try {
+                        const fbCol = collection(db, 'artifacts', appId, 'public', 'data', 'feedbacks');
+                        const fbSnap = await getDocs(fbCol);
+                        await Promise.all(fbSnap.docs.map(d => deleteDoc(d.ref)));
+                        showAdminToast('🔄', 'Đã đặt lại toàn bộ đánh giá!');
+                    } catch (err) {
+                        showAdminToast('⚠️', 'Không thể đặt lại đánh giá: ' + (err.code || err.message));
+                    }
+                };
             }
 
             modal.classList.remove('hidden');
@@ -849,9 +1062,11 @@ service cloud.firestore {
 
         function renderCustomOrnaments() {
             const list = document.getElementById('customOrnamentsList');
+            const summaryEl = document.getElementById('summaryOrnCount');
+            const items = siteConfig.customOrnaments || [];
+            if (summaryEl) summaryEl.textContent = `${items.length} món`;
             if (!list) return;
             list.innerHTML = '';
-            const items = siteConfig.customOrnaments || [];
             if (items.length === 0) {
                 list.innerHTML = '<span class="text-xs text-slate-400">Chưa có phụ kiện thêm mới nào.</span>';
                 return;
@@ -879,9 +1094,11 @@ service cloud.firestore {
 
         function renderCustomCardThemes() {
             const list = document.getElementById('customCardThemesList');
+            const summaryEl = document.getElementById('summaryThemeCount');
+            const themes = siteConfig.customCardThemes || [];
+            if (summaryEl) summaryEl.textContent = `${themes.length} mẫu`;
             if (!list) return;
             list.innerHTML = '';
-            const themes = siteConfig.customCardThemes || [];
             if (themes.length === 0) {
                 list.innerHTML = '<span class="text-xs text-slate-400">Chưa có mẫu thiệp thêm mới nào.</span>';
                 return;
@@ -935,9 +1152,11 @@ service cloud.firestore {
 
         function renderCustomWishStyles() {
             const list = document.getElementById('customWishStylesList');
+            const summaryEl = document.getElementById('summaryWishStyleCount');
+            const styles = siteConfig.customWishStyles || [];
+            if (summaryEl) summaryEl.textContent = `${styles.length} màu`;
             if (!list) return;
             list.innerHTML = '';
-            const styles = siteConfig.customWishStyles || [];
             if (styles.length === 0) {
                 list.innerHTML = '<span class="col-span-full text-xs text-slate-400">Chưa có phong cách thẻ điều ước thêm mới nào.</span>';
                 return;
@@ -968,9 +1187,11 @@ service cloud.firestore {
 
         function renderCustomWishIcons() {
             const list = document.getElementById('customWishIconsList');
+            const summaryEl = document.getElementById('summaryWishIconCount');
+            const icons = siteConfig.customWishIcons || [];
+            if (summaryEl) summaryEl.textContent = `${icons.length} icon`;
             if (!list) return;
             list.innerHTML = '';
-            const icons = siteConfig.customWishIcons || [];
             if (icons.length === 0) {
                 list.innerHTML = '<span class="text-xs text-slate-400">Chưa có biểu tượng đính kèm thêm mới nào.</span>';
                 return;
@@ -1092,6 +1313,7 @@ service cloud.firestore {
                 customCardThemes: partial.customCardThemes !== undefined ? partial.customCardThemes : (siteConfig.customCardThemes || []),
                 customWishStyles: partial.customWishStyles !== undefined ? partial.customWishStyles : (siteConfig.customWishStyles || []),
                 customWishIcons: partial.customWishIcons !== undefined ? partial.customWishIcons : (siteConfig.customWishIcons || []),
+                customGifts: partial.customGifts !== undefined ? partial.customGifts : (siteConfig.customGifts || []),
                 updatedAt: Date.now()
             };
             siteConfig = cleanConfig;
@@ -1335,9 +1557,21 @@ service cloud.firestore {
             const summaryRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'summary');
             unsubscribers.push(onSnapshot(summaryRef, (snap) => {
                 const data = snap.exists() ? snap.data() : {};
-                document.getElementById('statTotalViews').textContent = Number(data.totalPageViews || 0).toLocaleString('vi-VN');
+                const views = Number(data.totalPageViews || 0);
+                document.getElementById('statTotalViews').textContent = views.toLocaleString('vi-VN');
                 document.getElementById('statUniqueVisitors').textContent = Number(data.uniqueVisitors || 0).toLocaleString('vi-VN');
                 document.getElementById('statTotalSessions').textContent = Number(data.totalSessions || 0).toLocaleString('vi-VN');
+
+                const milestoneStatEl = document.getElementById('adminTetMilestoneStat');
+                const milestoneSubEl = document.getElementById('adminTetMilestoneSub');
+                if (milestoneStatEl) {
+                    milestoneStatEl.textContent = `${views.toLocaleString('vi-VN')} / 100`;
+                }
+                if (milestoneSubEl) {
+                    milestoneSubEl.textContent = views >= 100
+                        ? '🎉 Đã đạt 100 views! Sẵn sàng triển khai Web Tết'
+                        : `Còn ${100 - views} lượt xem nữa đạt mốc triển khai`;
+                }
             }, handleListenerError));
 
             const visitorLogsCol = collection(db, 'artifacts', appId, 'public', 'data', 'visitor_logs');
@@ -1405,8 +1639,20 @@ service cloud.firestore {
                         customOrnaments: Array.isArray(data.customOrnaments) ? data.customOrnaments : [],
                         customCardThemes: Array.isArray(data.customCardThemes) ? data.customCardThemes : [],
                         customWishStyles: Array.isArray(data.customWishStyles) ? data.customWishStyles : [],
-                        customWishIcons: Array.isArray(data.customWishIcons) ? data.customWishIcons : []
+                        customWishIcons: Array.isArray(data.customWishIcons) ? data.customWishIcons : [],
+                        customGifts: Array.isArray(data.customGifts) ? data.customGifts : []
                     };
+                    if (Array.isArray(siteConfig.customGifts)) {
+                        siteConfig.customGifts.forEach((g, idx) => {
+                            if (!g || idx > 3) return;
+                            const emojiEl = document.getElementById(`giftEmoji${idx}`);
+                            const titleEl = document.getElementById(`giftTitle${idx}`);
+                            const textEl = document.getElementById(`giftText${idx}`);
+                            if (emojiEl && g.emoji) emojiEl.value = g.emoji;
+                            if (titleEl && g.title) titleEl.value = g.title;
+                            if (textEl && g.text) textEl.value = g.text;
+                        });
+                    }
                     delete siteConfig.adminPassword;
                     delete siteConfig.previewPasscode;
                     updatePreviewCodeStatusUi();
@@ -1455,6 +1701,192 @@ service cloud.firestore {
                 document.getElementById('statTotalWishes').textContent = allWishes.length.toLocaleString('vi-VN');
                 renderAdminWishes();
             }, handleListenerError));
+
+            const feedbacksCol = collection(db, 'artifacts', appId, 'public', 'data', 'feedbacks');
+            unsubscribers.push(onSnapshot(feedbacksCol, (snap) => {
+                allFeedbacks = [];
+                snap.forEach(d => allFeedbacks.push({ id: d.id, ...d.data() }));
+                renderAdminFeedbacks();
+            }, handleListenerError));
+        }
+
+        const searchFeedbacksEl = document.getElementById('searchFeedbacksInput');
+        if (searchFeedbacksEl) {
+            searchFeedbacksEl.addEventListener('input', renderAdminFeedbacks);
+        }
+
+        document.querySelectorAll('#feedbackStarFilterGroup .fb-filter-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                currentFeedbackFilter = btn.dataset.filter || 'all';
+                document.querySelectorAll('#feedbackStarFilterGroup .fb-filter-btn').forEach((b) => {
+                    const active = b.dataset.filter === currentFeedbackFilter;
+                    b.classList.toggle('bg-xmasGold', active);
+                    b.classList.toggle('text-xmasNavy', active);
+                    b.classList.toggle('font-bold', active);
+                    b.classList.toggle('bg-black/35', !active);
+                    b.classList.toggle('border', !active);
+                    b.classList.toggle('border-white/15', !active);
+                    b.classList.toggle('text-slate-200', !active);
+                });
+                renderAdminFeedbacks();
+            });
+        });
+
+        function renderAdminFeedbacks() {
+            const tbody = document.getElementById('adminFeedbackTableBody');
+            const avgStatEl = document.getElementById('adminAvgRatingStat');
+            const totalSubEl = document.getElementById('adminTotalRatingsSub');
+            const fiveStarPercentEl = document.getElementById('adminFiveStarPercent');
+            const fiveStarSubEl = document.getElementById('adminFiveStarSub');
+            const withCommentEl = document.getElementById('adminWithCommentCount');
+            if (!tbody) return;
+
+            const total = allFeedbacks.length;
+            const fiveStarCount = allFeedbacks.filter(f => (Number(f.stars) || 5) === 5).length;
+            const withCommentCount = allFeedbacks.filter(f => (f.comment || '').trim().length > 0).length;
+
+            if (total === 0) {
+                if (avgStatEl) avgStatEl.textContent = '—';
+                if (totalSubEl) totalSubEl.textContent = 'Chưa có lượt đánh giá';
+                if (fiveStarPercentEl) fiveStarPercentEl.textContent = '0%';
+                if (fiveStarSubEl) fiveStarSubEl.textContent = 'Tính từ lượt đánh giá đầu tiên';
+                if (withCommentEl) withCommentEl.textContent = '0';
+                tbody.innerHTML = '<tr><td colspan="5" class="py-5 px-3 text-center text-slate-400">Chưa có đánh giá nào được gửi.</td></tr>';
+                return;
+            }
+
+            const sumStars = allFeedbacks.reduce((acc, f) => acc + (Number(f.stars) || 5), 0);
+            const avg = (sumStars / total).toFixed(1);
+            const percent = Math.round((fiveStarCount / total) * 100);
+
+            if (avgStatEl) avgStatEl.textContent = `${avg} ★`;
+            if (totalSubEl) totalSubEl.textContent = `${total.toLocaleString('vi-VN')} lượt chấm điểm`;
+            if (fiveStarPercentEl) fiveStarPercentEl.textContent = `${percent}%`;
+            if (fiveStarSubEl) fiveStarSubEl.textContent = `${fiveStarCount}/${total} lượt đạt 5 sao`;
+            if (withCommentEl) withCommentEl.textContent = withCommentCount.toLocaleString('vi-VN');
+
+            const query = (document.getElementById('searchFeedbacksInput')?.value || '').trim().toLowerCase();
+            const filtered = [...allFeedbacks]
+                .filter((fb) => {
+                    const stars = Math.max(1, Math.min(5, Number(fb.stars) || 5));
+                    if (currentFeedbackFilter === '5' && stars !== 5) return false;
+                    if (currentFeedbackFilter === '4' && stars !== 4) return false;
+                    if (currentFeedbackFilter === 'low' && stars > 3) return false;
+
+                    if (!query) return true;
+                    const name = (fb.name || '').toLowerCase();
+                    const comment = (fb.comment || '').toLowerCase();
+                    return name.includes(query) || comment.includes(query);
+                })
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-5 px-3 text-center text-slate-400">Không có đánh giá nào khớp bộ lọc.</td></tr>';
+                return;
+            }
+
+            filtered.forEach((fb) => {
+                const stars = Math.max(1, Math.min(5, Number(fb.stars) || 5));
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-white/5';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 font-semibold text-xmasGold whitespace-nowrap">${escapeHtml(fb.name || 'Khách ghé thăm')}</td>
+                    <td class="py-2.5 px-3 text-amber-300 whitespace-nowrap">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</td>
+                    <td class="py-2.5 px-3 text-slate-200 max-w-xs break-words">${fb.comment ? escapeHtml(fb.comment) : '<span class="text-slate-500 italic">Không có góp ý</span>'}</td>
+                    <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(formatVisitTime(fb.createdAt))}</td>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+                        <button type="button" class="edit-fb-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-xmasLightGold transition">Sửa</button>
+                        <button type="button" class="del-fb-btn px-2.5 py-1 rounded-lg bg-red-950/75 hover:bg-red-800 text-[11px] font-semibold text-red-200 transition">Xóa</button>
+                    </td>
+                `;
+                tr.querySelector('.edit-fb-btn')?.addEventListener('click', () => openEditFeedbackModal(fb));
+                tr.querySelector('.del-fb-btn')?.addEventListener('click', async () => {
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'feedbacks', fb.id));
+                        showAdminToast('🗑️', 'Đã xóa đánh giá!');
+                    } catch (err) {
+                        showAdminToast('⚠️', 'Lỗi xóa đánh giá: ' + (err.code || err.message));
+                    }
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openEditFeedbackModal(fb) {
+            document.getElementById('editFeedbackId').value = fb.id;
+            document.getElementById('editFeedbackName').value = fb.name || '';
+            document.getElementById('editFeedbackStars').value = String(Math.max(1, Math.min(5, Number(fb.stars) || 5)));
+            document.getElementById('editFeedbackComment').value = fb.comment || '';
+            const modal = document.getElementById('editFeedbackModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeEditFeedbackModal = function () {
+            const modal = document.getElementById('editFeedbackModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.saveEditedFeedback = async function () {
+            const id = document.getElementById('editFeedbackId').value;
+            const name = document.getElementById('editFeedbackName').value.trim();
+            const stars = Number(document.getElementById('editFeedbackStars').value) || 5;
+            const comment = document.getElementById('editFeedbackComment').value.trim();
+            if (!id || !name) return;
+
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'feedbacks', id), {
+                    name,
+                    stars,
+                    comment
+                });
+                window.closeEditFeedbackModal();
+                showAdminToast('✅', 'Đã cập nhật đánh giá!');
+            } catch (err) {
+                showAdminToast('⚠️', 'Lỗi cập nhật đánh giá: ' + (err.code || err.message));
+            }
+        };
+
+        window.exportFeedbacksCsv = function () {
+            if (!allFeedbacks.length) {
+                showAdminToast('⚠️', 'Chưa có dữ liệu đánh giá để xuất file.');
+                return;
+            }
+            const headers = ['Ten', 'So Sao', 'Gop y', 'Thoi gian'];
+            const rows = allFeedbacks.map((f) => [
+                `"${String(f.name || '').replace(/"/g, '""')}"`,
+                Number(f.stars) || 5,
+                `"${String(f.comment || '').replace(/"/g, '""')}"`,
+                `"${formatVisitTime(f.createdAt)}"`
+            ].join(','));
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Danh-Gia-Giang-Sinh-2026-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showAdminToast('📥', 'Đã xuất danh sách đánh giá ra tệp CSV!');
+        };
+
+        const saveCustomGiftsBtn = document.getElementById('saveCustomGiftsBtn');
+        if (saveCustomGiftsBtn) {
+            saveCustomGiftsBtn.addEventListener('click', async () => {
+                const customGifts = [0, 1, 2, 3].map((idx) => ({
+                    emoji: (document.getElementById(`giftEmoji${idx}`)?.value || '').trim() || '🎁',
+                    title: (document.getElementById(`giftTitle${idx}`)?.value || '').trim() || `Hộp Quà ${idx + 1}`,
+                    text: (document.getElementById(`giftText${idx}`)?.value || '').trim() || 'Chúc mừng Giáng Sinh An Lành 2026!'
+                }));
+                try {
+                    await updateSiteConfig({ customGifts });
+                    showAdminToast('🎁', 'Đã lưu và đồng bộ lời chúc 4 hộp quà lên trang chính!');
+                } catch (err) {
+                    showAdminToast('⚠️', 'Lỗi lưu hộp quà: ' + (err.code || err.message));
+                }
+            });
         }
 
         (async () => {
