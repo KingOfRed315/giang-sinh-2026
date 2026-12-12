@@ -267,7 +267,8 @@ service cloud.firestore {
                     <label class="flex items-center justify-between p-3.5 rounded-xl bg-xmasRed/35 border border-xmasGold/50 cursor-pointer">
                         <div>
                             <span id="siteDoorLabelTitle" class="text-sm font-bold text-xmasGold block">🔒 Trạng thái: Đang đóng cửa trang web</span>
-                            <span id="siteDoorLabelDesc" class="text-[11px] text-slate-300">Bật = Mở cửa trang web cho mọi khách • Tắt = Đóng cửa (tự động mở từ 17/12/2026)</span>
+                            <span id="siteDoorLabelDesc" class="text-[11px] text-slate-300">Tự động mở cửa vĩnh viễn vào 00:00 ngày 25/12/2026 (không cần Admin mở)</span>
+                            <span id="autoReleaseCountdownAdmin" class="text-[11px] text-emerald-300 font-semibold block mt-1">⏳ Đang tính thời gian tự mở cửa...</span>
                         </div>
                         <input type="checkbox" id="siteDoorOpenCheckbox" class="w-5 h-5 accent-amber-400">
                     </label>
@@ -1132,39 +1133,67 @@ service cloud.firestore {
             const checkbox = document.getElementById('siteDoorOpenCheckbox');
             const titleEl = document.getElementById('siteDoorLabelTitle');
             const descEl = document.getElementById('siteDoorLabelDesc');
-            if (checkbox) checkbox.checked = Boolean(isOpen);
+            const releaseTime = new Date(2026, 11, 25, 0, 0, 0).getTime();
+            const isAutoReleased = Date.now() >= releaseTime;
+            const effectiveOpen = isAutoReleased ? true : Boolean(isOpen);
+
+            if (checkbox) {
+                checkbox.checked = effectiveOpen;
+                checkbox.disabled = isAutoReleased;
+            }
             if (titleEl) {
-                titleEl.textContent = isOpen
-                    ? '🔓 Trạng thái: Đang mở cửa trang web'
-                    : '🔒 Trạng thái: Đang đóng cửa trang web';
+                titleEl.textContent = isAutoReleased
+                    ? '🎉 Trạng thái: Đã tự động mở cửa (Từ 25/12/2026)'
+                    : (effectiveOpen
+                        ? '🔓 Trạng thái: Đang mở cửa sớm cho mọi khách'
+                        : '🔒 Trạng thái: Đang đếm ngược chờ mở cửa');
             }
             if (descEl) {
-                descEl.textContent = isOpen
-                    ? 'Bật = Đang mở cửa cho mọi người • Tắt = Đóng cửa ngay lập tức (tự động mở từ 17/12/2026)'
-                    : 'Tắt = Đang khóa bằng màn hình chờ • Bật = Mở cửa trang web ngay lập tức (tự động mở từ 17/12/2026)';
+                descEl.textContent = isAutoReleased
+                    ? 'Hệ thống đã tự động mở cửa hoàn toàn theo lịch 00:00 ngày 25/12/2026.'
+                    : 'Trước 25/12/2026: Bạn có thể bật mở sớm hoặc tắt để hiện đồng hồ chờ. Đúng 00:00 ngày 25/12/2026 web sẽ tự động mở!';
             }
         }
 
-        const doorCheckboxEl = document.getElementById('siteDoorOpenCheckbox');
-        if (doorCheckboxEl) {
-            doorCheckboxEl.addEventListener('change', (e) => {
-                syncDoorSwitchUi(e.target.checked);
-            });
+        function updateAdminAutoReleaseTimer() {
+            const badgeEl = document.getElementById('autoReleaseCountdownAdmin');
+            if (!badgeEl) return;
+            const releaseTime = new Date(2026, 11, 25, 0, 0, 0).getTime();
+            const diff = releaseTime - Date.now();
+            if (diff <= 0) {
+                badgeEl.textContent = '✅ Đã đến 00:00 ngày 25/12/2026 — Trang web đã tự động mở!';
+                syncDoorSwitchUi(true);
+                return;
+            }
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((diff / (1000 * 60)) % 60);
+            const s = Math.floor((diff / 1000) % 60);
+            badgeEl.textContent = `⏳ Tự động mở sau: ${d} ngày ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
+        setInterval(updateAdminAutoReleaseTimer, 1000);
+        updateAdminAutoReleaseTimer();
 
         window.saveSiteFeatures = async function () {
+            const features = {};
+            document.querySelectorAll('.feature-checkbox').forEach(cb => {
+                features[cb.dataset.feature] = cb.checked;
+            });
+            const doorCheckbox = document.getElementById('siteDoorOpenCheckbox');
+            const releaseTime = new Date(2026, 11, 25, 0, 0, 0).getTime();
+            const isAutoReleased = Date.now() >= releaseTime;
+            const openSite = isAutoReleased ? true : Boolean(doorCheckbox && doorCheckbox.checked);
+
             try {
-                const features = {};
-                document.querySelectorAll('.feature-checkbox').forEach(cb => {
-                    features[cb.dataset.feature] = cb.checked;
-                });
-                const isSiteOpen = document.getElementById('siteDoorOpenCheckbox').checked;
                 await updateSiteConfig({
                     features,
-                    forceOpen: isSiteOpen,
-                    forceClose: !isSiteOpen
+                    forceOpen: openSite,
+                    forceClose: false
                 });
-                showAdminToast('✅', isSiteOpen ? 'Đã mở cửa trang web cho mọi khách!' : 'Đã đóng cửa trang web!');
+                syncDoorSwitchUi(openSite);
+                showAdminToast('💾', openSite
+                    ? 'Đã lưu & mở cửa trang chính!'
+                    : 'Đã lưu cấu hình & đặt chế độ chờ tới 00:00 ngày 25/12/2026!');
             } catch (err) {
                 showAdminToast('⚠️', 'Lỗi lưu cấu hình: ' + (err.code || err.message));
             }
@@ -1389,7 +1418,7 @@ service cloud.firestore {
                     });
                     const doorCheckbox = document.getElementById('siteDoorOpenCheckbox');
                     if (doorCheckbox) {
-                        const releaseTime = new Date(2026, 11, 17, 0, 0, 0).getTime();
+                        const releaseTime = new Date(2026, 11, 25, 0, 0, 0).getTime();
                         const isAutoReleased = Date.now() >= releaseTime;
                         const isOpen = isAutoReleased
                             ? true
@@ -1447,7 +1476,7 @@ service cloud.firestore {
         renderCustomWishStyles();
         renderCustomWishIcons();
         updatePreviewCodeStatusUi();
-        const initialReleaseTime = new Date(2026, 11, 17, 0, 0, 0).getTime();
+        const initialReleaseTime = new Date(2026, 11, 25, 0, 0, 0).getTime();
         syncDoorSwitchUi(Date.now() >= initialReleaseTime);
         initAdminListeners();
     </script>
